@@ -43,9 +43,9 @@ class HistoryStore(private val context: Context) {
      * Keeps [text], dictated into [app], for as long as [keep] says when it is written - only
      * while the phone is unlocked: locked, nothing is written and nobody is told.
      */
-    fun add(text: String, app: String?, ticket: Long, keep: () -> HistoryKeep) {
+    fun add(text: String, app: String?, ticket: Long, miss: app.amethyst.core.text.CleanupMiss? = null, keep: () -> HistoryKeep) {
         if (locked()) return
-        if (!guarded(false) { history.add(text, app, ticket, keep) }) Log.i(TAG, "a dictation was not kept in the history")
+        if (!guarded(false) { history.add(text, app, ticket, miss, keep) }) Log.i(TAG, "a dictation was not kept in the history")
     }
 
     /**

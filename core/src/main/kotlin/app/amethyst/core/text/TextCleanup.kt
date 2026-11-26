@@ -13,7 +13,8 @@ interface TextCleanup {
     /** The chat model's id, for the log. */
     val model: String
 
-    data class Cleaned(val text: String, val latencyMs: Long, val trust: TrustLevel)
+    /** [secondTry]: the first request had not begun to answer in time, a second one did ([ChatCleanup]). */
+    data class Cleaned(val text: String, val latencyMs: Long, val trust: TrustLevel, val secondTry: Boolean = false)
 
     /** Opens the connection while the user is still speaking; true when it is open, silent otherwise. */
     suspend fun warmUp(): Boolean

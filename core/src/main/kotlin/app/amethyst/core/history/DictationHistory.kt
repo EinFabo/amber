@@ -21,7 +21,13 @@ enum class HistoryKeep(val hours: Int) {
 }
 
 /** One dictation in the history: its words, the app it went into (a package, null: none known) and when. */
-data class HistoryEntry(val atMillis: Long, val text: String, val app: String?)
+data class HistoryEntry(
+    val atMillis: Long,
+    val text: String,
+    val app: String?,
+    /** Why it went in as recognized although a cleanup was to run; null when it ran or none was to. */
+    val cleanupMiss: app.amethyst.core.text.CleanupMiss? = null,
+)
 
 /**
  * The keys the history is sealed with: one per day ([HistoryRetention.day]), so a day's words can
@@ -144,8 +150,9 @@ class DictationHistory(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
 
+    /** [miss]: a [app.amethyst.core.text.CleanupMiss] by name, left out when none - older lines have none. */
     @Serializable
-    private class Sealed(val text: String, val app: String? = null)
+    private class Sealed(val text: String, val app: String? = null, val miss: String? = null)
 
     /** Counts every [deleteAll]: a dictation decided on before one is not added after it ([ticket]). */
     private val generation = AtomicLong()
@@ -158,7 +165,8 @@ class DictationHistory(
     fun ticket(): Long = generation.get()
 
     /** Keeps [text], dictated into [app], for [keep] - [add] with a ticket taken now. */
-    fun add(text: String, app: String?, keep: HistoryKeep): Boolean = add(text, app, ticket()) { keep }
+    fun add(text: String, app: String?, keep: HistoryKeep, miss: app.amethyst.core.text.CleanupMiss? = null): Boolean =
+        add(text, app, ticket(), miss) { keep }
 
     /**
      * Keeps [text], dictated into [app], for as long as [keep] says - asked here, under the lock
@@ -169,14 +177,14 @@ class DictationHistory(
      * ([HistoryLock.takeInvalidated]) takes everything with it, and the dictation is sealed anew.
      */
     @Synchronized
-    fun add(text: String, app: String?, ticket: Long, keep: () -> HistoryKeep): Boolean {
+    fun add(text: String, app: String?, ticket: Long, miss: app.amethyst.core.text.CleanupMiss? = null, keep: () -> HistoryKeep): Boolean {
         if (ticket != generation.get()) return false
         val keeping = keep()
         if (keeping == HistoryKeep.OFF || text.isBlank()) return false
         prune(keeping)
         val at = clock()
         if (!HistoryRetention.kept(at, HistoryRetention.keptFrom(now(), keeping))) return false
-        val plain = json.encodeToString(Sealed.serializer(), Sealed(text, app)).toByteArray()
+        val plain = json.encodeToString(Sealed.serializer(), Sealed(text, app, miss?.name)).toByteArray()
         val sealed = lock.seal(HistoryRetention.day(at), plain, associated(at))
             ?: if (lock.takeInvalidated()) {
                 deleteAll()
@@ -206,7 +214,7 @@ class DictationHistory(
         val opened = lines.mapNotNull { (at, sealed) ->
             val plain = lock.open(HistoryRetention.day(at), sealed, associated(at)) ?: return@mapNotNull null
             runCatching { json.decodeFromString(Sealed.serializer(), String(plain)) }.getOrNull()
-                ?.let { HistoryEntry(at, it.text, it.app) }
+                ?.let { HistoryEntry(at, it.text, it.app, app.amethyst.core.text.CleanupMiss.named(it.miss)) }
         }
         if (lock.takeInvalidated() || (unlocked && lines.isNotEmpty() && opened.isEmpty() && keysWork())) {
             deleteAll()

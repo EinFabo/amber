@@ -57,4 +57,8 @@
     <string name="history_offer">sayEmber kann deine Diktate jetzt 24&#160;Stunden lang behalten, verschlüsselt auf diesem Handy.</string>
     <string name="history_offer_on">Einschalten</string>
     <string name="history_offer_no">Nein danke</string>
+    <string name="history_cleanup_no_answer">Unverändert eingefügt: Die Bereinigung hat nicht rechtzeitig geantwortet.</string>
+    <string name="history_cleanup_busy">Unverändert eingefügt: Der Dienst für die Bereinigung war gerade ausgelastet.</string>
+    <string name="history_cleanup_changed">Unverändert eingefügt: Die Bereinigung hätte zu viel verändert.</string>
+    <string name="history_cleanup_did_not_run">Unverändert eingefügt: Die Bereinigung lief nicht.</string>
 </resources>

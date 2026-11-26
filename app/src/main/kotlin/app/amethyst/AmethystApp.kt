@@ -556,14 +556,14 @@ class Graph(
      * Keeps a dictation's [text], dictated into [app], in the history - unless the history is off,
      * the security mode on, or the phone locked. Off the caller's thread.
      */
-    fun keepInHistory(text: String, app: String?) {
+    fun keepInHistory(text: String, app: String?, miss: app.amethyst.core.text.CleanupMiss? = null) {
         if (SecurityMode.historyKeep(loadedSettings.value) == HistoryKeep.OFF || text.isBlank()) return
         // A "Delete all" or the security mode's wipe before the add runs refuses it.
         val ticket = history.ticket()
         appScope.launch(Dispatchers.IO) {
             // Asked again as it is written, under the lock "Delete all" takes: the security mode
             // may have gone on meanwhile.
-            history.add(text, app, ticket) { SecurityMode.historyKeep(loadedSettings.value) }
+            history.add(text, app, ticket, miss) { SecurityMode.historyKeep(loadedSettings.value) }
             // With every dictation, as the history's own past days go: a leftover past its time too.
             pruneSpool(SecurityMode.historyKeep(loadedSettings.value))
             historyChanges.update { it + 1 }

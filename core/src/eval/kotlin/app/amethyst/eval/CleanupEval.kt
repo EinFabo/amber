@@ -193,7 +193,17 @@ private class Recording(private val inner: HttpTransport) : HttpTransport {
 internal class Usage(val prompt: Int, val cached: Int, val completion: Int, val costUsd: Double?) {
     companion object {
         fun of(response: HttpResponse): Usage? {
-            val usage = runCatching { Json.parseToJsonElement(response.bodyAsText()).jsonObject["usage"]?.jsonObject }.getOrNull() ?: return null
+            val text = response.bodyAsText()
+            // A streamed answer names its usage in a last event of its own.
+            val usage = (
+                if (text.trimStart().startsWith("data:")) {
+                    text.lineSequence().map { it.trim().removePrefix("data:").trim() }.filter { it.startsWith("{") }
+                        .mapNotNull { runCatching { Json.parseToJsonElement(it).jsonObject["usage"]?.jsonObject }.getOrNull() }
+                        .lastOrNull()
+                } else {
+                    runCatching { Json.parseToJsonElement(text).jsonObject["usage"]?.jsonObject }.getOrNull()
+                }
+                ) ?: return null
             fun int(o: kotlinx.serialization.json.JsonObject?, k: String) = o?.get(k)?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
             val details = runCatching { usage["prompt_tokens_details"]?.jsonObject }.getOrNull()
             val cost = response.header("X-Tinfoil-Usage-Metrics")
@@ -226,7 +236,8 @@ internal class Result(
 private suspend fun evaluate(target: Target, variant: String, case: Case, run: Int): Result {
     val recording = Recording(transport)
     val channel = SecureChannel(target.baseUrl, target.provider, recording, null, TrustLevel.CLOUD)
-    val known = ServerProviders.forUrl(target.baseUrl).cleanupModel(target.model)
+    val provider = ServerProviders.forUrl(target.baseUrl)
+    val known = provider.cleanupModel(target.model)
     val cleanup = ChatCleanup(
         baseUrl = target.baseUrl,
         model = target.model,
@@ -234,6 +245,8 @@ private suspend fun evaluate(target: Target, variant: String, case: Case, run: I
         apiKeyProvider = { target.key },
         templateKwargs = known?.noThinking.orEmpty(),
         extraParams = known?.extraParams.orEmpty(),
+        // As the app asks (EngineFactory): streamed where the service streams, Tinfoil among them.
+        stream = provider.streamsChat,
         ownWords = case.own_words,
     )
     // The language as the app names it to the cleanup (DictationController): what the engine
@@ -271,10 +284,18 @@ private suspend fun evaluate(target: Target, variant: String, case: Case, run: I
     )
 }
 
-/** The reply's text, in one piece. */
-private fun content(body: String): String? =
-    Json.parseToJsonElement(body).jsonObject["choices"]?.jsonArray?.firstOrNull()?.jsonObject
+/** The reply's text, in one piece or put together from a stream's events. */
+private fun content(body: String): String? {
+    if (body.trimStart().startsWith("data:")) {
+        return body.lineSequence().map { it.trim() }.filter { it.startsWith("data:") }.map { it.removePrefix("data:").trim() }
+            .takeWhile { it != "[DONE]" }
+            .mapNotNull { runCatching { Json.parseToJsonElement(it).jsonObject["choices"]?.jsonArray?.firstOrNull()?.jsonObject }.getOrNull() }
+            .mapNotNull { it["delta"]?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull }
+            .joinToString("")
+    }
+    return Json.parseToJsonElement(body).jsonObject["choices"]?.jsonArray?.firstOrNull()?.jsonObject
         ?.get("message")?.jsonObject?.get("content")?.jsonPrimitive?.contentOrNull
+}
 
 /** What is wrong with [text] for [case]: a word missing or there, the language, a lost question mark. */
 private fun checks(case: Case, text: String): List<String> = buildList {

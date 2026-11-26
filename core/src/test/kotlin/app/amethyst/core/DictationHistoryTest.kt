@@ -50,6 +50,18 @@ class DictationHistoryTest {
     }
 
     @Test
+    fun `a dictation that went in as recognized keeps why, sealed with it`() {
+        assertTrue(history.add("ich komme morgen", "com.whatsapp", HistoryKeep.DAY, app.amethyst.core.text.CleanupMiss.NO_ANSWER))
+        now += 1_000
+        assertTrue(history.add("Ich komme morgen.", "com.whatsapp", HistoryKeep.DAY))
+        val (cleaned, missed) = history.entries(HistoryKeep.DAY)
+        assertEquals(null, cleaned.cleanupMiss)
+        assertEquals(app.amethyst.core.text.CleanupMiss.NO_ANSWER, missed.cleanupMiss)
+        // The reason is inside the sealed line, never beside it in the clear.
+        assertFalse("NO_ANSWER" in file.readText())
+    }
+
+    @Test
     fun `on the disk the words and the app are sealed`() {
         history.add("Treffen wir uns um acht", "com.whatsapp", HistoryKeep.DAY)
         val stored = file.readText()

@@ -21,4 +21,6 @@ data class Transcript(
     val formatted: Boolean = false,
     /** How the recording went up to the server, for the diagnostics; null for engines on the phone. */
     val upload: UploadReport? = null,
+    /** A cleanup was to run and did not: why, for the history ([CleanupMiss]). Null when it ran or none was to. */
+    val cleanupMiss: CleanupMiss? = null,
 )

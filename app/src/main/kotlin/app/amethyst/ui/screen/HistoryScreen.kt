@@ -185,6 +185,8 @@ private fun EntryRow(entry: HistoryEntry, app: String?, at: String, onCopy: () -
         summaryColor = AmberPalette.Text,
         summaryMaxLines = MAX_LINES,
         below = {
+            // A cleanup that was to run and did not, said here and nowhere louder.
+            entry.cleanupMiss?.let { Hint(Texts.cleanupMiss(LocalContext.current, it)) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 GhostButton(stringResource(R.string.copy), onCopy)
                 GhostButton(stringResource(R.string.share), onShare)

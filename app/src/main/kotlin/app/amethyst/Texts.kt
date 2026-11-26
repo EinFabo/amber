@@ -33,6 +33,7 @@ import app.amethyst.core.settings.SettingsSummaries
 import app.amethyst.core.settings.Summary
 import app.amethyst.core.settings.ThemeMode
 import app.amethyst.core.settings.WritingStyle
+import app.amethyst.core.text.CleanupMiss
 import app.amethyst.core.text.CleanupTrouble
 import app.amethyst.core.update.Ago
 import app.amethyst.core.update.LastCheck
@@ -184,6 +185,16 @@ object Texts {
             CleanupTrouble.Cause.UNKNOWN_MODEL -> R.string.cleanup_trouble_model
         },
         catalog(context, open.name),
+    )
+
+    /** Why a history entry went in as recognized although a cleanup was to run. */
+    fun cleanupMiss(context: Context, miss: CleanupMiss): String = context.getString(
+        when (miss) {
+            CleanupMiss.NO_ANSWER -> R.string.history_cleanup_no_answer
+            CleanupMiss.BUSY -> R.string.history_cleanup_busy
+            CleanupMiss.CHANGED_TOO_MUCH -> R.string.history_cleanup_changed
+            CleanupMiss.DID_NOT_RUN -> R.string.history_cleanup_did_not_run
+        },
     )
 
     /** What went wrong with [error]: its [Problem] when it is a dictation failure, else a plain "failed". */

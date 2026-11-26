@@ -97,6 +97,7 @@ import app.amethyst.core.stats.DictationStat
 import app.amethyst.core.stats.ServerCost
 import app.amethyst.core.stats.countWords
 import app.amethyst.core.text.ChatCleanup
+import app.amethyst.core.text.CleanupMiss
 import app.amethyst.core.text.LanguageGuess
 import app.amethyst.core.text.Transcript
 import app.amethyst.core.text.ScratchThat
@@ -2049,7 +2050,7 @@ class DictationController(
         // must never cost the dictation. The class only: a message may quote the words.
         Log.w(TAG, "cleanup failed: ${e::class.java.name}")
         trace?.cleanup = "cleanup skipped: unexpected ${e::class.java.name}"
-        transcript
+        transcript.copy(cleanupMiss = CleanupMiss.DID_NOT_RUN)
     }
 
     private suspend fun cleanUpOrThrow(transcript: Transcript): Transcript {
@@ -2094,7 +2095,7 @@ class DictationController(
         val budgetMs = runLimit?.budgetMs(ownMs, DELIVERY_RESERVE_MS) ?: ownMs
         if (budgetMs <= 0) {
             trace?.cleanup = "cleanup skipped: the run's time limit is near (${cleanup.model})"
-            return transcript
+            return transcript.copy(cleanupMiss = CleanupMiss.NO_ANSWER)
         }
         val result = withTimeoutOrNull(budgetMs) {
             coroutineScope {
@@ -2123,13 +2124,15 @@ class DictationController(
                 budgetMs < ownMs -> "cleanup stopped at the run's time limit (${cleanup.model})"
                 else -> "cleanup timed out (${cleanup.model})"
             }
-            return transcript
+            // "As recognized" from the quick menu is the user's choice, not a miss.
+            return if (skip.isCompleted) transcript else transcript.copy(cleanupMiss = CleanupMiss.NO_ANSWER)
         }
         return result.fold(
             onSuccess = { cleaned ->
                 val styleNote = if (style == WritingStyle.AS_SPOKEN) "" else ", ${style.name.lowercase()}"
                 val languageNote = language?.let { ", $it" }.orEmpty()
-                trace?.cleanup = "cleanup ${cleaned.latencyMs} ms (${cleanup.model}$styleNote$languageNote$connection)"
+                val secondTry = if (cleaned.secondTry) ", second try" else ""
+                trace?.cleanup = "cleanup ${cleaned.latencyMs} ms (${cleanup.model}$styleNote$languageNote$connection$secondTry)"
                 graph.recognitionEstimate.learn(key, chars, cleaned.latencyMs, CLEANUP_OVERHEAD_MS)
                 graph.saveEstimates()
                 trace?.cleanupModel = cleanup.model
@@ -2154,7 +2157,7 @@ class DictationController(
                         graph.messages.show(context.getString(R.string.toast_cleanup_did_not_run, Texts.cleanupTrouble(context, open)))
                     }
                 }
-                transcript
+                transcript.copy(cleanupMiss = CleanupMiss.of((error as? SttFailure)?.problem))
             },
         )
     }
@@ -2434,7 +2437,7 @@ class DictationController(
         loudness?.summary()?.let { Log.i(TAG, "bubble level: $it") }
         recordStat(finalTranscript, insertion.targetPackage, settings)
         graph.dictatedInto(startTarget?.packageName ?: insertion.targetPackage)
-        graph.keepInHistory(cleaned, startTarget?.packageName ?: insertion.targetPackage)
+        graph.keepInHistory(cleaned, startTarget?.packageName ?: insertion.targetPackage, finalTranscript.cleanupMiss)
 
         val done = DictationState.Done(
             transcript = finalTranscript,

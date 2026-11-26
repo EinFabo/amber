@@ -9,6 +9,11 @@ import app.amethyst.core.net.SecureChannel
 import app.amethyst.core.privacy.TrustLevel
 import app.amethyst.core.settings.WritingStyle
 import app.amethyst.core.text.TextCleanup.Cleaned
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -76,7 +81,11 @@ class ChatCleanup(
             // on it first and gets room for that, or a short dictation comes back empty.
             put("max_tokens", replyTokens(text) + if (templateKwargs.isEmpty()) REASONING_HEADROOM else 0)
             extraParams.forEach { (k, v) -> put(k, v) }
-            if (stream) put("stream", true)
+            if (stream) {
+                put("stream", true)
+                // The tokens and kept tokens of a streamed answer come in a last event of their own.
+                put("stream_options", buildJsonObject { put("include_usage", true) })
+            }
             if (templateKwargs.isNotEmpty()) {
                 put("chat_template_kwargs", buildJsonObject { templateKwargs.forEach { (k, v) -> put(k, v) } })
             }
@@ -104,7 +113,11 @@ class ChatCleanup(
             onReceive = if (stream && onProgress != null) StreamProgress(expectedChars(text, style), onProgress)::take else null,
         )
 
-        val sent = channel.send(request, what = Problem.Payload.TEXT).getOrElse { return Result.failure(it) }
+        val (sent, secondTry) = if (stream) {
+            hedged(request) { StreamProgress(expectedChars(text, style), onProgress ?: {}) }.getOrElse { return Result.failure(it) }
+        } else {
+            (channel.send(request, what = Problem.Payload.TEXT).getOrElse { return Result.failure(it) }) to false
+        }
         val response = sent.response
         if (!response.isSuccessful) {
             val said = response.bodyAsText()
@@ -127,8 +140,64 @@ class ChatCleanup(
         // connection dropped, the server sent an error event - is half a text.
         reply.cutOff?.let { why -> return Result.failure(SttFailure(Problem.CleanupCutOff, why)) }
         return accepted(text, reply.content ?: "", style, instruction, generalInstruction, language)
-            .map { Cleaned(OwnWords.spelled(it, ownWords), clock() - startedAt, sent.trust) }
+            .map { Cleaned(OwnWords.spelled(it, ownWords), clock() - startedAt, sent.trust, secondTry) }
     }
+
+    /**
+     * [request] for a service that streams its answer, with a second try when the first has not
+     * begun to answer within [FIRST_ANSWER_MS]: a streamed answer starts within a second
+     * (DeepSeek on Tinfoil: 99 % of whole answers within 2.5 s, 2026-11-26), so one that has not
+     * begun is stuck on a busy server - and Tinfoil hands every request to any of its servers,
+     * so a second one lands elsewhere. Whichever begins first is kept, the other cancelled. When
+     * neither has begun by twice that, the dictation goes in as recognized instead of after the
+     * whole timeout. A service that does not stream (Amber PC, a model on someone's own computer)
+     * may rightly take longer and is never asked twice.
+     */
+    private suspend fun hedged(request: HttpRequest, progress: () -> StreamProgress): Result<Pair<SecureChannel.Sent, Boolean>> =
+        coroutineScope {
+            val begun = List(2) { CompletableDeferred<Unit>() }
+            fun attempt(i: Int, timeoutMs: Long) = async {
+                val pieces = progress()
+                channel.send(
+                    request.copy(
+                        timeoutMs = timeoutMs,
+                        onReceive = { piece ->
+                            begun[i].complete(Unit)
+                            if (request.onReceive != null) pieces.take(piece)
+                        },
+                    ),
+                    what = Problem.Payload.TEXT,
+                )
+            }
+            val first = attempt(0, request.timeoutMs)
+            val early = withTimeoutOrNull(FIRST_ANSWER_MS) {
+                select<Unit> {
+                    first.onAwait {}
+                    begun[0].onAwait {}
+                }
+            }
+            if (early != null) return@coroutineScope first.await().map { it to false }
+            val second = attempt(1, (request.timeoutMs - FIRST_ANSWER_MS).coerceAtLeast(FIRST_ANSWER_MS))
+            val tries = listOf(first, second)
+            val ahead = withTimeoutOrNull(FIRST_ANSWER_MS) {
+                select<Int> {
+                    tries.forEachIndexed { i, it -> it.onAwait { i } }
+                    begun.forEachIndexed { i, it -> it.onAwait { i } }
+                }
+            }
+            if (ahead == null) {
+                tries.forEach { it.cancel() }
+                return@coroutineScope Result.failure(
+                    SttFailure(Problem.NoAnswerInTime(channel.displayName), "no answer began within ${2 * FIRST_ANSWER_MS} ms, two tries"),
+                )
+            }
+            val other = tries[1 - ahead]
+            val result = tries[ahead].await()
+            // One that failed outright (a server error, a dropped connection) leaves the other to finish.
+            if (result.isFailure && !other.isCancelled) return@coroutineScope other.await().map { it to (ahead == 0) }
+            other.cancel()
+            result.map { it to (ahead == 1) }
+        }
 
     companion object {
         /**
@@ -399,6 +468,9 @@ class ChatCleanup(
 
         /** A cleanup is worth a short wait, never a long one; the original text is ready. */
         const val TIMEOUT_MS = 12_000L
+
+        /** How long a streamed answer may take to begin before a second request goes out ([hedged]). */
+        const val FIRST_ANSWER_MS = 4_000L
 
         /**
          * What a longer text adds to [TIMEOUT_MS]: a reply is about as long as the dictation,

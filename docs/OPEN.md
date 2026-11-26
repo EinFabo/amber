@@ -42,8 +42,23 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
 - DeepSeek's answer times (141 cleanups, one a second, 2026-11-26): median 0.57 s, 95 % within
   1.3 s, 99 % within 2.5 s, longest 3.7 s, no timeout. The two timeouts seen earlier that day (2
   of 43) came in a slow spell of Tinfoil's.
-- [ ] Today a cleanup that fails (timeout, 429, a rejected reply) types the dictation as recognized
-  and says nothing; only Diagnostics know. Open: whether and where to show it.
+- [x] **A cleanup that did not run says so in the history** (Fabi's choice, 2026-11-26: quietly
+  there, no toast, the bubble as always). An entry that went in as recognized although a cleanup
+  was to run gets a line under it: "Inserted as recognized: the cleanup didn't answer in time /
+  the cleanup service was busy / would have changed too much / didn't run" (`CleanupMiss`, sealed
+  with the text; older lines have none). "As recognized" from the quick menu is no miss.
+- [x] **A second try when Tinfoil is stuck** (Fabi's choice, 2026-11-26). Tinfoil hands every
+  request to any of its servers, even on one kept connection (12 requests, 5 servers), so a
+  second request lands elsewhere. A streamed cleanup whose answer has not begun after 4 s gets a
+  second request; whichever begins first is kept, the other cancelled; when neither has begun
+  after 8 s the dictation goes in as recognized (it waited up to 12 s before). Only for services
+  that stream (Tinfoil); Amber PC and other non-streaming ones are never asked twice. Diagnostics
+  say "second try" when it won. In 141 real cleanups none needed it (longest 2.6 s).
+- [x] A streamed cleanup asks for its usage (`stream_options.include_usage`): tokens and kept
+  tokens come in a last event, a start for real costs in the statistics. The eval now streams as
+  the app does; Tinfoil sends no cost header with a stream, so streamed runs report tokens only.
+- To try on a phone: a dictation whose cleanup cannot run (for a test, a cleanup model the
+  service does not know) shows its line in History; a normal dictation shows none.
 - [ ] Statistics estimate DeepSeek's cleanup at the full price (`ServerCost` knows no kept
   tokens), about five times too high. Better: the reply's `usage` (prompt, cached, completion).
 - [ ] Seen in the eval, with the old prompt and the new alike: "ohne Überprüfung ... nein,

@@ -24,7 +24,8 @@ import javax.net.ssl.SSLPeerUnverifiedException
  */
 class SecureChannel(
     private val baseUrl: String,
-    private val displayName: String,
+    /** The service as the messages name it ("Tinfoil"). */
+    val displayName: String,
     private val transport: HttpTransport,
     private val verifier: AttestationVerifier?,
     private val plainTrust: TrustLevel,
