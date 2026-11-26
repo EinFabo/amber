@@ -44,16 +44,20 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   of 43) came in a slow spell of Tinfoil's.
 - [x] **A cleanup that did not run says so in the history** (Fabi's choice, 2026-11-26: quietly
   there, no toast, the bubble as always). An entry that went in as recognized although a cleanup
-  was to run gets a line under it: "Inserted as recognized: the cleanup didn't answer in time /
-  the cleanup service was busy / would have changed too much / didn't run" (`CleanupMiss`, sealed
-  with the text; older lines have none). "As recognized" from the quick menu is no miss.
+  was to run gets a line under it: "As recognized: the cleanup didn't answer in time / the cleanup
+  service was busy / would have changed too much / didn't run" (`CleanupMiss`, sealed with the
+  text; older lines have none). "As recognized" from the quick menu is no miss, nor an app whose
+  cleanup is off; a run whose own time limit ran out mid-cleanup is not marked yet.
 - [x] **A second try when Tinfoil is stuck** (Fabi's choice, 2026-11-26). Tinfoil hands every
   request to any of its servers, even on one kept connection (12 requests, 5 servers), so a
   second request lands elsewhere. A streamed cleanup whose answer has not begun after 4 s gets a
-  second request; whichever begins first is kept, the other cancelled; when neither has begun
-  after 8 s the dictation goes in as recognized (it waited up to 12 s before). Only for services
-  that stream (Tinfoil); Amber PC and other non-streaming ones are never asked twice. Diagnostics
-  say "second try" when it won. In 141 real cleanups none needed it (longest 2.6 s).
+  second request, one that failed outright (a server error, no connection) gets it at once, a
+  429 never. Only a successful answer that has begun wins - an error's body does not count as
+  begun (`OkHttpTransport` passes only a 2xx answer on piece by piece) - and the other is
+  cancelled then; when none has begun within 4 s of the second going out the dictation goes in
+  as recognized (it waited up to 12 s before). Only for services that stream (Tinfoil); Amber PC
+  and other non-streaming ones are never asked twice. Diagnostics say "second try" when it won,
+  and its time is not learned for the progress ring. In 141 real cleanups none needed it.
 - [x] A streamed cleanup asks for its usage (`stream_options.include_usage`): tokens and kept
   tokens come in a last event, a start for real costs in the statistics. The eval now streams as
   the app does; Tinfoil sends no cost header with a stream, so streamed runs report tokens only.
@@ -84,7 +88,10 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   perdón", "yok hayır", "ні стоп", "hapana subiri", "à không", "eh bukan", and takes "actually",
   "obwohl", "warte", "sorry" without their comma as a correction when one of the next two words
   is a preposition or article from just before ("to ... actually just to"); "Ich komme nicht
-  obwohl ich will" and "I don't actually have 3 tickets" stay one sentence.
+  obwohl ich will" and "I don't actually have 3 tickets" stay one sentence. After the review:
+  prepositions only (an article starts every other clause, "... nicht genommen obwohl die
+  Ärztin ..."), and only "actually" and "obwohl" without a comma ("ich warte im Café", "sorry the
+  train is late" are no corrections).
 - [x] **The eval names the language as the app does** (`LanguageGuess.forDictation`), not the
   case's raw field. "ohne Überprüfung ... nein, obwohl, stopp, mach mit Überprüfungen" was left in
   only without a language: then the mixed examples go in, which lack the German "ohne Deckel ...
@@ -94,7 +101,9 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   stop), and the As-spoken style line; clarifying each did not help, the example does.
 - [x] **Own words keep their letter case**: DeepSeek wrote "SayEmber" for the listed "sayEmber"
   however the prompt put it; `OwnWords.spelled` puts the listed case back after an accepted
-  cleanup (only the case, never other letters, never inside another word).
+  cleanup - only for words of mixed case ("sayEmber", "iPhone", "McDonald"), only the case, the
+  longer of two overlapping words first. "Will", "IT", "Klein", "Amber" are everyday words too and
+  stay as the model wrote them.
 - Result, all 141 cases, DeepSeek: no harm, no false reject, self-corrections 100 %, language kept
   100 %, $0.0001 per cleanup.
 - [ ] Seen once in six runs: "Okay, danke." (no language named, so the mixed examples) came back

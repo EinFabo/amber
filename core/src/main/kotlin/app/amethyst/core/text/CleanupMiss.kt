@@ -11,7 +11,7 @@ enum class CleanupMiss {
     /** The service did not answer in time, or the run's own time limit came first. */
     NO_ANSWER,
 
-    /** The service was busy: its rate limit (429) or "unavailable" (503). */
+    /** The service was busy: its rate limit (429), "unavailable" (503) or a gateway that got no server (502). */
     BUSY,
 
     /** Its answer would have changed too much ([CleanupGuard]): an answer, a translation, a lost "not". */
@@ -25,7 +25,11 @@ enum class CleanupMiss {
         fun of(problem: Problem?): CleanupMiss = when (problem) {
             is Problem.NoAnswerInTime -> NO_ANSWER
             is Problem.RateLimited -> BUSY
-            is Problem.CleanupFailed -> if (problem.code == 429 || problem.code == 503) BUSY else DID_NOT_RUN
+            is Problem.CleanupFailed -> when (problem.code) {
+                429, 502, 503 -> BUSY
+                504 -> NO_ANSWER
+                else -> DID_NOT_RUN
+            }
             is Problem.ServiceDown -> BUSY
             is Problem.CleanupChangedTooMuch -> CHANGED_TOO_MUCH
             else -> DID_NOT_RUN

@@ -61,8 +61,8 @@
     <string name="history_offer_on">Turn on</string>
     <string name="history_offer_no">No thanks</string>
     <!-- Under a history entry whose cleanup was to run and did not -->
-    <string name="history_cleanup_no_answer">Inserted as recognized: the cleanup didn\'t answer in time.</string>
-    <string name="history_cleanup_busy">Inserted as recognized: the cleanup service was busy.</string>
-    <string name="history_cleanup_changed">Inserted as recognized: the cleanup would have changed too much.</string>
-    <string name="history_cleanup_did_not_run">Inserted as recognized: the cleanup didn\'t run.</string>
+    <string name="history_cleanup_no_answer">As recognized: the cleanup didn\'t answer in time.</string>
+    <string name="history_cleanup_busy">As recognized: the cleanup service was busy.</string>
+    <string name="history_cleanup_changed">As recognized: the cleanup would have changed too much.</string>
+    <string name="history_cleanup_did_not_run">As recognized: the cleanup didn\'t run.</string>
 </resources>

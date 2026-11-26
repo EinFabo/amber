@@ -245,14 +245,21 @@ object CleanupGuard {
 
     /**
      * Words a replacement starts with, as the version it replaces did - "to the whole team
-     * actually just to Sarah", "um drei obwohl um vier": prepositions and articles, never a
-     * pronoun, so "Ich komme nicht obwohl ich will" stays one sentence.
+     * actually just to Sarah", "um drei obwohl um vier": prepositions only. Articles and
+     * pronouns start every other clause ("... nicht genommen obwohl die Ärztin es gesagt hat",
+     * "Ich komme nicht obwohl ich will"), and a false marker would let a lost "nicht" through.
      */
     private val PARALLEL = setOf(
-        "to", "at", "on", "in", "for", "with", "from", "by", "the", "a", "an",
+        "to", "at", "on", "in", "for", "with", "from", "by",
         "um", "am", "auf", "im", "mit", "für", "zu", "zum", "zur", "von", "bei", "nach",
-        "der", "die", "das", "den", "dem", "ein", "eine", "einen",
     )
+
+    /**
+     * The interjections that take back without their comma ([parallel]). Not "warte" - also the
+     * verb ("ich warte im Café") - nor "sorry", which starts the next sentence ("sorry the
+     * train is late") or a phrase of its own ("sorry to say").
+     */
+    private val UNPUNCTUATED = listOf("obwohl", "actually").map(::phrase)
 
     /**
      * An interjection a recognizer wrote without its comma still takes back when what follows
@@ -276,11 +283,12 @@ object CleanupGuard {
     private fun markers(lower: String): Sequence<IntRange> {
         val phrases = (CORRECTION_PHRASES + UNSPACED_CORRECTIONS).asSequence().flatMap { it.findAll(lower) }.map { it.range }
         val interjections = INTERJECTIONS.asSequence().flatMap { it.findAll(lower) }.map { it.range }
-            .filter { SET_OFF.containsMatchIn(lower.substring(it.last + 1)) || parallel(lower, it) }
+            .filter { SET_OFF.containsMatchIn(lower.substring(it.last + 1)) }
+        val unpunctuated = UNPUNCTUATED.asSequence().flatMap { it.findAll(lower) }.map { it.range }.filter { parallel(lower, it) }
         // "Nein, ich habe keine Zeit." answers; "um drei, nein, um vier" and "... Nein, mit ..." correct.
         val firstWord = FIRST_WORD.find(lower)?.range?.last
         val no = if (firstWord == null) emptySequence() else NO.findAll(lower).map { it.range }.filter { it.first > firstWord }
-        return phrases + interjections + no
+        return phrases + interjections + unpunctuated + no
     }
 
     /** A self-correction: what is still said after the last marker. */

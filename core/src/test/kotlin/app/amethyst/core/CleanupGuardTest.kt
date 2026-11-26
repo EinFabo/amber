@@ -122,6 +122,26 @@ class CleanupGuardTest {
     }
 
     @Test
+    fun `an article or a verb after an interjection is no correction, so a lost negation or number is caught`() {
+        // The review of 2026-11-26: each passed while articles counted as the start of a replacement.
+        assertEquals(
+            Verdict.NEGATION_DROPPED,
+            verdict("ich habe die tabletten nicht genommen obwohl die ärztin es gesagt hat", "Ich habe die Tabletten genommen, obwohl die Ärztin es gesagt hat."),
+        )
+        assertEquals(Verdict.NEGATION_DROPPED, verdict("ich bin nicht im büro ich warte im café", "Ich bin im Büro, ich warte im Café."))
+        assertEquals(Verdict.NEGATION_DROPPED, verdict("i can't make it to the meeting sorry the train is late", "I can make it to the meeting, sorry, the train is late."))
+        assertEquals(
+            Verdict.NEGATION_DROPPED,
+            verdict("i haven't sent the invoice to the client actually the client already paid", "I have sent the invoice to the client. Actually, the client already paid."),
+        )
+        assertEquals(
+            Verdict.NUMBER_DROPPED,
+            verdict("ich habe 3 pakete für die firma bekommen sorry die lieferung war spät", "Ich habe Pakete für die Firma bekommen, sorry, die Lieferung war spät."),
+        )
+        assertEquals(Verdict.NEGATION_DROPPED, verdict("i can't make it to the meeting sorry to say", "I can make it to the meeting, sorry to say."))
+    }
+
+    @Test
     fun `an everyday word that only looks like a correction keeps every check`() {
         // "obwohl" joins a clause here; it takes nothing back.
         assertEquals(Verdict.NEGATION_DROPPED, verdict("Ich komme nicht, obwohl ich will", "Ich komme, obwohl ich will."))

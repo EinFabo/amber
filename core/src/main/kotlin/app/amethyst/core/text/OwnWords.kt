@@ -138,17 +138,38 @@ object OwnWords {
     const val TAG = "own_words"
 
     /**
-     * [text] with each of the user's [words] in its listed spelling wherever the text has it in
-     * other letter case only - "SayEmber" to "sayEmber", "kubernetes" to "Kubernetes". A cleanup
-     * model told to keep the listed spellings still capitalized a brand (DeepSeek, 2026-11-26);
-     * the letters themselves are the model's to get right, this only puts their case back.
-     * Longer words first, so "Anna Lüdtke" wins over "Anna".
+     * [text] with each of the user's [words] of mixed case ([mixedCase]: "sayEmber", "iPhone")
+     * in its listed spelling wherever the text has it in other letter case only - "SayEmber" to
+     * "sayEmber". A cleanup model told to keep the listed spellings still capitalized such a
+     * brand (DeepSeek, 2026-11-26). A word that is also an everyday one ("Will", "Klein", "IT",
+     * "Amber") is left to the model, which sees whether the name is meant. Where two listed
+     * words overlap ("sayEmber PC", "sayEmber"), the longer one at a place wins.
      */
-    fun spelled(text: String, words: List<String>): String =
-        bounded(words).sortedByDescending { it.length }.fold(text) { acc, word ->
+    fun spelled(text: String, words: List<String>): String {
+        val listed = bounded(words).filter(::mixedCase)
+        if (listed.isEmpty()) return text
+        val found = listed.flatMap { word ->
             Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(word) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
-                .replace(acc) { if (it.value == word) it.value else word }
+                .findAll(text).map { it.range to word }.toList()
+        }.sortedWith(compareBy<Pair<IntRange, String>> { it.first.first }.thenByDescending { it.first.last })
+        val out = StringBuilder()
+        var at = 0
+        for ((range, word) in found) {
+            if (range.first < at) continue
+            out.append(text, at, range.first).append(word)
+            at = range.last + 1
         }
+        return out.append(text, at, text.length).toString()
+    }
+
+    /**
+     * A word whose case only its spelling explains: a capital after its first letter beside a
+     * small one ("sayEmber", "iPhone", "McDonald") - never just a capital first letter or all
+     * capitals, which a sentence or an everyday word may have as well.
+     */
+    fun mixedCase(word: String): Boolean = word.split(Regex("[^\\p{L}]+")).any { part ->
+        part.length > 1 && part.drop(1).any(Char::isUpperCase) && part.any(Char::isLowerCase)
+    }
 
     /**
      * The words as the cleanup's last message carries them, fenced, or null without any. What

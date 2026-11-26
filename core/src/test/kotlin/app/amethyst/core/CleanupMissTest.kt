@@ -13,6 +13,8 @@ class CleanupMissTest {
         assertEquals(CleanupMiss.NO_ANSWER, CleanupMiss.of(Problem.NoAnswerInTime("Tinfoil")))
         assertEquals(CleanupMiss.BUSY, CleanupMiss.of(Problem.CleanupFailed(429)))
         assertEquals(CleanupMiss.BUSY, CleanupMiss.of(Problem.CleanupFailed(503)))
+        assertEquals(CleanupMiss.BUSY, CleanupMiss.of(Problem.CleanupFailed(502)))
+        assertEquals(CleanupMiss.NO_ANSWER, CleanupMiss.of(Problem.CleanupFailed(504)))
         assertEquals(CleanupMiss.BUSY, CleanupMiss.of(Problem.RateLimited))
         assertEquals(CleanupMiss.CHANGED_TOO_MUCH, CleanupMiss.of(Problem.CleanupChangedTooMuch("negation dropped")))
         assertEquals(CleanupMiss.DID_NOT_RUN, CleanupMiss.of(Problem.CleanupFailed(500)))

@@ -1,5 +1,6 @@
 package app.amethyst.core.history
 
+import app.amethyst.core.text.CleanupMiss
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import java.io.File
@@ -26,7 +27,7 @@ data class HistoryEntry(
     val text: String,
     val app: String?,
     /** Why it went in as recognized although a cleanup was to run; null when it ran or none was to. */
-    val cleanupMiss: app.amethyst.core.text.CleanupMiss? = null,
+    val cleanupMiss: CleanupMiss? = null,
 )
 
 /**
@@ -150,7 +151,7 @@ class DictationHistory(
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
 
-    /** [miss]: a [app.amethyst.core.text.CleanupMiss] by name, left out when none - older lines have none. */
+    /** [miss]: a [CleanupMiss] by name, left out when none - older lines have none. */
     @Serializable
     private class Sealed(val text: String, val app: String? = null, val miss: String? = null)
 
@@ -165,7 +166,7 @@ class DictationHistory(
     fun ticket(): Long = generation.get()
 
     /** Keeps [text], dictated into [app], for [keep] - [add] with a ticket taken now. */
-    fun add(text: String, app: String?, keep: HistoryKeep, miss: app.amethyst.core.text.CleanupMiss? = null): Boolean =
+    fun add(text: String, app: String?, keep: HistoryKeep, miss: CleanupMiss? = null): Boolean =
         add(text, app, ticket(), miss) { keep }
 
     /**
@@ -177,7 +178,7 @@ class DictationHistory(
      * ([HistoryLock.takeInvalidated]) takes everything with it, and the dictation is sealed anew.
      */
     @Synchronized
-    fun add(text: String, app: String?, ticket: Long, miss: app.amethyst.core.text.CleanupMiss? = null, keep: () -> HistoryKeep): Boolean {
+    fun add(text: String, app: String?, ticket: Long, miss: CleanupMiss? = null, keep: () -> HistoryKeep): Boolean {
         if (ticket != generation.get()) return false
         val keeping = keep()
         if (keeping == HistoryKeep.OFF || text.isBlank()) return false
@@ -214,7 +215,7 @@ class DictationHistory(
         val opened = lines.mapNotNull { (at, sealed) ->
             val plain = lock.open(HistoryRetention.day(at), sealed, associated(at)) ?: return@mapNotNull null
             runCatching { json.decodeFromString(Sealed.serializer(), String(plain)) }.getOrNull()
-                ?.let { HistoryEntry(at, it.text, it.app, app.amethyst.core.text.CleanupMiss.named(it.miss)) }
+                ?.let { HistoryEntry(at, it.text, it.app, CleanupMiss.named(it.miss)) }
         }
         if (lock.takeInvalidated() || (unlocked && lines.isNotEmpty() && opened.isEmpty() && keysWork())) {
             deleteAll()

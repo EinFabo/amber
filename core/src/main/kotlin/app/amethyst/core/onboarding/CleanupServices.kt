@@ -162,7 +162,8 @@ object CleanupServices {
      */
     fun preselected(row: ServiceRow, inUse: CleanupChoice?): String? {
         val engine = row.engine
-        if (engine != null && inUse?.engineId == engine.id && inUse.model.isNotBlank()) return inUse.model
+        // A model the service replaced is preselected under its new id, so its row is the one chosen.
+        if (engine != null && inUse?.engineId == engine.id && inUse.model.isNotBlank()) return row.provider.currentCleanupModel(inUse.model)
         return listed(row.provider).firstOrNull()?.id
     }
 

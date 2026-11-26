@@ -110,7 +110,9 @@ class OkHttpTransport(
                             response.use {
                                 HttpResponse(
                                     code = it.code,
-                                    body = it.body?.let { b -> boundedBytes(b, request.onReceive) } ?: ByteArray(0),
+                                    // Only an answer's pieces are passed on as they come: an error's
+                                    // body is no answer that has begun ([ChatCleanup]'s second try).
+                                    body = it.body?.let { b -> boundedBytes(b, request.onReceive.takeIf { _ -> it.isSuccessful }) } ?: ByteArray(0),
                                     headers = it.headers.toMultimap().mapValues { h -> h.value.joinToString(", ") },
                                 )
                             }

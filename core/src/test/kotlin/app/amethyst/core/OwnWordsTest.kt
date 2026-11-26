@@ -240,13 +240,25 @@ class OwnWordsTest {
     }
 
     @Test
-    fun `a cleaned text gets each own word back in its listed letter case`() {
-        assertEquals("Können Sie sayEmber mit Tinfoil testen?", OwnWords.spelled("Können Sie SayEmber mit tinfoil testen?", listOf("sayEmber", "Tinfoil")))
-        assertEquals("Frag Anna Lüdtke, nicht Anna.", OwnWords.spelled("Frag anna lüdtke, nicht anna.", listOf("Anna", "Anna Lüdtke")))
+    fun `a cleaned text gets each own word of mixed case back in its listed letter case`() {
+        assertEquals("Können Sie sayEmber testen?", OwnWords.spelled("Können Sie SayEmber testen?", listOf("sayEmber", "Tinfoil")))
+        assertEquals("Mein iPhone und McDonald's", OwnWords.spelled("Mein IPhone und Mcdonald's", listOf("iPhone", "McDonald")))
         // Only the case: other letters, or the word inside another one, stay as they are.
-        assertEquals("Kubernetis und Kubernetesfan", OwnWords.spelled("Kubernetis und Kubernetesfan", listOf("Kubernetes")))
+        assertEquals("SayEmbers Seite und Say Ember", OwnWords.spelled("SayEmbers Seite und Say Ember", listOf("sayEmber")))
+        // The longer of two overlapping words wins where both fit.
+        assertEquals("Der sayEmber PC und sayEmber", OwnWords.spelled("Der SayEmber pc und Sayember", listOf("sayEmber", "sayEmber PC")))
         assertEquals("ÄRGER", OwnWords.spelled("ÄRGER", emptyList()))
-        assertEquals("Der Ärger mit Özdemir", OwnWords.spelled("Der Ärger mit ÖZDEMIR", listOf("Özdemir")))
+    }
+
+    @Test
+    fun `an own word that is also an everyday word keeps the case the model gave it`() {
+        // The review of 2026-11-26: names and acronyms that are words too.
+        assertEquals("I will call you tomorrow, it is late.", OwnWords.spelled("I will call you tomorrow, it is late.", listOf("Will", "IT")))
+        assertEquals("Das ist klein, aber fein.", OwnWords.spelled("Das ist klein, aber fein.", listOf("Klein")))
+        assertEquals("The light turned amber.", OwnWords.spelled("The light turned amber.", listOf("Amber")))
+        assertEquals("frag anna", OwnWords.spelled("frag anna", listOf("Anna Lüdtke", "Anna")))
+        for (word in listOf("Will", "IT", "NASA", "Anna Lüdtke", "Kubernetes", "a")) assertFalse(OwnWords.mixedCase(word), word)
+        for (word in listOf("sayEmber", "iPhone", "McDonald", "Anna-Lena vonDer")) assertTrue(OwnWords.mixedCase(word), word)
     }
 
     @Test

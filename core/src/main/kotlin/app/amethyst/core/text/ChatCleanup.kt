@@ -10,6 +10,7 @@ import app.amethyst.core.privacy.TrustLevel
 import app.amethyst.core.settings.WritingStyle
 import app.amethyst.core.text.TextCleanup.Cleaned
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.selects.select
@@ -110,11 +111,12 @@ class ChatCleanup(
             },
             body = HttpBody.Bytes(body.toString().encodeToByteArray(), "application/json"),
             timeoutMs = timeoutMs(text.length),
-            onReceive = if (stream && onProgress != null) StreamProgress(expectedChars(text, style), onProgress)::take else null,
         )
 
         val (sent, secondTry) = if (stream) {
-            hedged(request) { StreamProgress(expectedChars(text, style), onProgress ?: {}) }.getOrElse { return Result.failure(it) }
+            // Each try counts its own stream: two answers' pieces must not run into one count.
+            val progress = onProgress?.let { report -> { StreamProgress(expectedChars(text, style), report) } }
+            hedged(request, progress).getOrElse { return Result.failure(it) }
         } else {
             (channel.send(request, what = Problem.Payload.TEXT).getOrElse { return Result.failure(it) }) to false
         }
@@ -148,56 +150,89 @@ class ChatCleanup(
      * begun to answer within [FIRST_ANSWER_MS]: a streamed answer starts within a second
      * (DeepSeek on Tinfoil: 99 % of whole answers within 2.5 s, 2026-11-26), so one that has not
      * begun is stuck on a busy server - and Tinfoil hands every request to any of its servers,
-     * so a second one lands elsewhere. Whichever begins first is kept, the other cancelled. When
-     * neither has begun by twice that, the dictation goes in as recognized instead of after the
-     * whole timeout. A service that does not stream (Amber PC, a model on someone's own computer)
-     * may rightly take longer and is never asked twice.
+     * so a second one lands elsewhere. A first try that fails outright before that (a server
+     * error, no connection) gets its second try at once; a rate limit (429) does not, it holds
+     * for half a minute. Only a successful answer that has begun, or has come, wins; the other
+     * is cancelled then. When none has begun within [FIRST_ANSWER_MS] after the second went
+     * out, the dictation goes in as recognized instead of after the whole timeout. A service
+     * that does not stream (Amber PC, a model on someone's own computer) may rightly take
+     * longer and is never asked twice.
      */
-    private suspend fun hedged(request: HttpRequest, progress: () -> StreamProgress): Result<Pair<SecureChannel.Sent, Boolean>> =
+    private suspend fun hedged(request: HttpRequest, progress: (() -> StreamProgress)?): Result<Pair<SecureChannel.Sent, Boolean>> =
         coroutineScope {
             val begun = List(2) { CompletableDeferred<Unit>() }
-            fun attempt(i: Int, timeoutMs: Long) = async {
-                val pieces = progress()
-                channel.send(
-                    request.copy(
-                        timeoutMs = timeoutMs,
-                        onReceive = { piece ->
-                            begun[i].complete(Unit)
-                            if (request.onReceive != null) pieces.take(piece)
-                        },
-                    ),
-                    what = Problem.Payload.TEXT,
-                )
-            }
-            val first = attempt(0, request.timeoutMs)
-            val early = withTimeoutOrNull(FIRST_ANSWER_MS) {
-                select<Unit> {
-                    first.onAwait {}
-                    begun[0].onAwait {}
+            val tries = arrayOfNulls<Deferred<Result<SecureChannel.Sent>>>(2)
+            fun launch(i: Int, timeoutMs: Long) {
+                val pieces = progress?.invoke()
+                tries[i] = async {
+                    channel.send(
+                        request.copy(
+                            timeoutMs = timeoutMs,
+                            onReceive = { piece ->
+                                begun[i].complete(Unit)
+                                pieces?.take(piece)
+                            },
+                        ),
+                        what = Problem.Payload.TEXT,
+                    )
                 }
             }
-            if (early != null) return@coroutineScope first.await().map { it to false }
-            val second = attempt(1, (request.timeoutMs - FIRST_ANSWER_MS).coerceAtLeast(FIRST_ANSWER_MS))
-            val tries = listOf(first, second)
-            val ahead = withTimeoutOrNull(FIRST_ANSWER_MS) {
-                select<Int> {
-                    tries.forEachIndexed { i, it -> it.onAwait { i } }
-                    begun.forEachIndexed { i, it -> it.onAwait { i } }
+
+            /** The first try to begin a good answer, or end, among [live] - or null when [ms] pass first. */
+            suspend fun next(live: List<Int>, ms: Long): Pair<Int, Result<SecureChannel.Sent>?>? = withTimeoutOrNull(ms) {
+                select {
+                    live.forEach { i ->
+                        begun[i].onAwait { i to null }
+                        tries[i]!!.onAwait { i to it }
+                    }
                 }
             }
-            if (ahead == null) {
-                tries.forEach { it.cancel() }
-                return@coroutineScope Result.failure(
+
+            fun won(i: Int): Boolean {
+                tries.forEachIndexed { j, other -> if (j != i) other?.cancel() }
+                return i == 1
+            }
+
+            launch(0, request.timeoutMs)
+            var last: Result<SecureChannel.Sent>
+            val first = next(listOf(0), FIRST_ANSWER_MS)
+            when {
+                first == null -> launch(1, (request.timeoutMs - FIRST_ANSWER_MS).coerceAtLeast(FIRST_ANSWER_MS))
+                first.second == null || good(first.second!!) -> return@coroutineScope tries[0]!!.await().map { it to false }
+                !retryable(first.second!!) -> return@coroutineScope first.second!!.map { it to false }
+                else -> launch(1, request.timeoutMs)
+            }
+            last = first?.second ?: Result.failure(
+                SttFailure(Problem.NoAnswerInTime(channel.displayName), "no answer began within ${2 * FIRST_ANSWER_MS} ms, two tries"),
+            )
+            val live = mutableListOf(1).apply { if (first == null) add(0, 0) }
+            val ended = withTimeoutOrNull(FIRST_ANSWER_MS) {
+                while (live.isNotEmpty()) {
+                    val (i, result) = next(live, Long.MAX_VALUE) ?: break
+                    if (result == null || good(result)) return@withTimeoutOrNull i
+                    live.remove(i)
+                    last = result
+                }
+                null
+            }
+            if (ended == null) {
+                tries.forEach { it?.cancel() }
+                return@coroutineScope (if (live.isEmpty()) last else Result.failure(
                     SttFailure(Problem.NoAnswerInTime(channel.displayName), "no answer began within ${2 * FIRST_ANSWER_MS} ms, two tries"),
-                )
+                )).map { it to false }
             }
-            val other = tries[1 - ahead]
-            val result = tries[ahead].await()
-            // One that failed outright (a server error, a dropped connection) leaves the other to finish.
-            if (result.isFailure && !other.isCancelled) return@coroutineScope other.await().map { it to (ahead == 0) }
-            other.cancel()
-            result.map { it to (ahead == 1) }
+            val second = won(ended)
+            tries[ended]!!.await().map { it to second }
         }
+
+    /** A try that answered: sent, and the server said yes. */
+    private fun good(result: Result<SecureChannel.Sent>): Boolean = result.getOrNull()?.response?.isSuccessful == true
+
+    /** A failed try worth one more at once: no connection, a broken one, a server error - not a rate limit. */
+    private fun retryable(result: Result<SecureChannel.Sent>): Boolean {
+        val code = result.getOrNull()?.response?.code ?: return true
+        return code >= 500
+    }
 
     companion object {
         /**

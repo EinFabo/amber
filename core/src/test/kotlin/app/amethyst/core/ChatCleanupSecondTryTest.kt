@@ -11,6 +11,7 @@ import app.amethyst.core.text.ChatCleanup
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.currentTime
 import kotlinx.coroutines.test.runTest
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -20,18 +21,25 @@ import kotlin.test.assertTrue
 /** A streamed cleanup that has not begun to answer after a while gets a second request. */
 class ChatCleanupSecondTryTest {
 
-    /** The n-th request waits [delays]`[n]` ms (forever when missing), then begins and answers. */
-    private class Slow(private val delays: List<Long>) : HttpTransport {
-        val started = mutableListOf<Long>()
-        var finished = 0
+    /** What the n-th request does: after [ms], answer with [code], or fail with no connection. */
+    private class Turn(val ms: Long, val code: Int = 200, val noConnection: Boolean = false)
+
+    private val never = Turn(Long.MAX_VALUE / 2)
+
+    /** Each request takes its [turns] entry (stuck when there is none); a 2xx answer streams, as OkHttp passes it on. */
+    private class Scripted(private val turns: List<Turn>) : HttpTransport {
+        var started = 0
+        val answered = mutableListOf<Int>()
 
         override suspend fun execute(request: HttpRequest): HttpResponse {
-            val n = started.size
-            started += 0L
-            delay(delays.getOrElse(n) { Long.MAX_VALUE / 2 })
+            val n = started++
+            val turn = turns.getOrElse(n) { Turn(Long.MAX_VALUE / 2) }
+            delay(turn.ms)
+            if (turn.noConnection) throw IOException("connection reset")
+            if (turn.code !in 200..299) return HttpResponse(turn.code, """{"error":"busy"}""".encodeToByteArray())
             val body = ANSWER.encodeToByteArray()
             request.onReceive?.invoke(body)
-            finished++
+            answered += n
             return HttpResponse(200, body)
         }
 
@@ -48,42 +56,92 @@ class ChatCleanupSecondTryTest {
         stream = stream,
     )
 
+    private val wait = ChatCleanup.FIRST_ANSWER_MS
+
     @Test
     fun `an answer that begins in time is the only request`() = runTest {
-        val transport = Slow(listOf(700))
+        val transport = Scripted(listOf(Turn(700)))
         val cleaned = cleanup(transport).clean("ich komme morgen").getOrThrow()
         assertEquals("Ich komme morgen.", cleaned.text)
         assertFalse(cleaned.secondTry)
-        assertEquals(1, transport.started.size)
+        assertEquals(1, transport.started)
     }
 
     @Test
     fun `a stuck first request gets a second one, and the second answer is kept`() = runTest {
-        val transport = Slow(listOf(Long.MAX_VALUE / 2, 600))
+        val transport = Scripted(listOf(never, Turn(600)))
         val cleaned = cleanup(transport).clean("ich komme morgen").getOrThrow()
         assertEquals("Ich komme morgen.", cleaned.text)
         assertTrue(cleaned.secondTry)
-        assertEquals(2, transport.started.size)
-        // The second went out after the first had had its time, and the whole took about that and the answer.
-        assertEquals(ChatCleanup.FIRST_ANSWER_MS + 600, currentTime)
+        assertEquals(2, transport.started)
+        assertEquals(wait + 600, currentTime)
     }
 
     @Test
     fun `when neither begins, the dictation goes in as recognized after twice the wait, not the whole timeout`() = runTest {
-        val transport = Slow(emptyList())
+        val transport = Scripted(emptyList())
         val failure = cleanup(transport).clean("ich komme morgen").exceptionOrNull()
         assertIs<Problem.NoAnswerInTime>(assertIs<SttFailure>(failure).problem)
-        assertEquals(2 * ChatCleanup.FIRST_ANSWER_MS, currentTime)
-        assertEquals(2, transport.started.size)
-        assertTrue(2 * ChatCleanup.FIRST_ANSWER_MS < ChatCleanup.TIMEOUT_MS)
+        assertEquals(2 * wait, currentTime)
+        assertEquals(2, transport.started)
+        assertTrue(2 * wait < ChatCleanup.TIMEOUT_MS)
     }
 
     @Test
-    fun `the first answer still wins when it begins while the second is on its way`() = runTest {
-        val transport = Slow(listOf(ChatCleanup.FIRST_ANSWER_MS + 300, Long.MAX_VALUE / 2))
+    fun `the first answer still wins when it begins while the second is on its way, and the second is cancelled`() = runTest {
+        val transport = Scripted(listOf(Turn(wait + 300), never))
         val cleaned = cleanup(transport).clean("ich komme morgen").getOrThrow()
         assertFalse(cleaned.secondTry)
-        assertEquals(1, transport.finished)
+        assertEquals(listOf(0), transport.answered)
+        assertEquals(wait + 300, currentTime)
+    }
+
+    @Test
+    fun `a quick server error on the second try does not beat a first one about to answer`() = runTest {
+        val transport = Scripted(listOf(Turn(wait + 1_000), Turn(10, code = 503)))
+        val cleaned = cleanup(transport).clean("ich komme morgen").getOrThrow()
+        assertEquals("Ich komme morgen.", cleaned.text)
+        assertFalse(cleaned.secondTry)
+    }
+
+    @Test
+    fun `a gateway timeout of the first does not beat a second about to answer`() = runTest {
+        val transport = Scripted(listOf(Turn(wait + 2_000, code = 504), Turn(2_500)))
+        val cleaned = cleanup(transport).clean("ich komme morgen").getOrThrow()
+        assertTrue(cleaned.secondTry)
+        assertEquals(wait + 2_500, currentTime)
+    }
+
+    @Test
+    fun `a first try that fails outright gets its second at once`() = runTest {
+        val transport = Scripted(listOf(Turn(300, noConnection = true), Turn(500)))
+        val cleaned = cleanup(transport).clean("ich komme morgen").getOrThrow()
+        assertTrue(cleaned.secondTry)
+        assertEquals(800, currentTime)
+    }
+
+    @Test
+    fun `a rate limit is not asked again`() = runTest {
+        val transport = Scripted(listOf(Turn(200, code = 429), Turn(100)))
+        val failure = cleanup(transport).clean("ich komme morgen").exceptionOrNull()
+        assertEquals(Problem.CleanupFailed(429), assertIs<SttFailure>(failure).problem)
+        assertEquals(1, transport.started)
+    }
+
+    @Test
+    fun `a second try that fails outright still ends the wait at twice the wait`() = runTest {
+        val transport = Scripted(listOf(never, Turn(100, noConnection = true)))
+        val failure = cleanup(transport).clean("ich komme morgen").exceptionOrNull()
+        assertIs<Problem.NoAnswerInTime>(assertIs<SttFailure>(failure).problem)
+        assertEquals(2 * wait, currentTime)
+    }
+
+    @Test
+    fun `when both fail outright, the last failure is said`() = runTest {
+        val transport = Scripted(listOf(Turn(100, code = 500), Turn(100, code = 502)))
+        val failure = cleanup(transport).clean("ich komme morgen").exceptionOrNull()
+        assertEquals(Problem.CleanupFailed(502), assertIs<SttFailure>(failure).problem)
+        assertEquals(200, currentTime)
     }
 
     @Test

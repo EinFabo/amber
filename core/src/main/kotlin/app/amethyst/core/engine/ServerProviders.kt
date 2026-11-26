@@ -61,7 +61,8 @@ data class ServerProvider(
     val listsItself: Boolean get() = listedBy != null
 
     fun speechModel(id: String?): ModelChoice? = speechModels.firstOrNull { it.id == id }
-    fun cleanupModel(id: String?): ModelChoice? = cleanupModels.firstOrNull { it.id == id }
+    /** The listed model [id] is, under a name the service replaced too ([renamedCleanupModels]). */
+    fun cleanupModel(id: String?): ModelChoice? = id?.let(::currentCleanupModel).let { now -> cleanupModels.firstOrNull { it.id == now } }
 
     /** The id a saved cleanup model [id] goes out under today ([renamedCleanupModels]). */
     fun currentCleanupModel(id: String): String = renamedCleanupModels[id] ?: id

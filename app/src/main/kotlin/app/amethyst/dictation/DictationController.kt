@@ -2070,7 +2070,7 @@ class DictationController(
             return transcript
         }
         val cleanup = graph.engineFactory.cleanupFor(choice, settings)
-            ?: return transcript.also { trace?.cleanup = "cleanup ${choice.model} could not be set up" }
+            ?: return transcript.copy(cleanupMiss = CleanupMiss.DID_NOT_RUN).also { trace?.cleanup = "cleanup ${choice.model} could not be set up" }
         val profile = AppProfiles.forPackage(settings.profiles, target)
         val style = profile?.style ?: WritingStyle.AS_SPOKEN
         // Whether its server connection was opened at the start - only for the cleanup chosen then.
@@ -2133,8 +2133,11 @@ class DictationController(
                 val languageNote = language?.let { ", $it" }.orEmpty()
                 val secondTry = if (cleaned.secondTry) ", second try" else ""
                 trace?.cleanup = "cleanup ${cleaned.latencyMs} ms (${cleanup.model}$styleNote$languageNote$connection$secondTry)"
-                graph.recognitionEstimate.learn(key, chars, cleaned.latencyMs, CLEANUP_OVERHEAD_MS)
-                graph.saveEstimates()
+                // A second try's time is a stuck server's, not this model's: the ring would learn to wait.
+                if (!cleaned.secondTry) {
+                    graph.recognitionEstimate.learn(key, chars, cleaned.latencyMs, CLEANUP_OVERHEAD_MS)
+                    graph.saveEstimates()
+                }
                 trace?.cleanupModel = cleanup.model
                 trace?.cleanupEngineId = choice.engineId
                 graph.cleanupTrouble.succeeded()

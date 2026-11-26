@@ -18,6 +18,7 @@ import app.amethyst.core.dictation.ExitRecords
 import app.amethyst.core.dictation.SystemExit
 import app.amethyst.core.dictation.KeptDictation
 import app.amethyst.core.dictation.RecordingSpool
+import app.amethyst.core.text.CleanupMiss
 import app.amethyst.core.text.CleanupTrouble
 import app.amethyst.core.engine.AmberAddress
 import app.amethyst.core.engine.EngineKind
@@ -556,7 +557,7 @@ class Graph(
      * Keeps a dictation's [text], dictated into [app], in the history - unless the history is off,
      * the security mode on, or the phone locked. Off the caller's thread.
      */
-    fun keepInHistory(text: String, app: String?, miss: app.amethyst.core.text.CleanupMiss? = null) {
+    fun keepInHistory(text: String, app: String?, miss: CleanupMiss? = null) {
         if (SecurityMode.historyKeep(loadedSettings.value) == HistoryKeep.OFF || text.isBlank()) return
         // A "Delete all" or the security mode's wipe before the add runs refuses it.
         val ticket = history.ticket()

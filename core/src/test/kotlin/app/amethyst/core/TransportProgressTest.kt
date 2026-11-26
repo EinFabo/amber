@@ -63,6 +63,16 @@ class TransportProgressTest {
     }
 
     @Test
+    fun `an error's body is not passed on as an answer that has begun`() = runTest {
+        server.enqueue(MockResponse().setResponseCode(503).setBody("""{"error":"busy"}"""))
+        val pieces = CopyOnWriteArrayList<ByteArray>()
+        val response = transport.execute(HttpRequest(method = "GET", url = server.url("/v1/chat/completions").toString(), onReceive = { pieces += it }))
+        assertEquals(503, response.code)
+        assertEquals("""{"error":"busy"}""", response.bodyAsText())
+        assertTrue(pieces.isEmpty())
+    }
+
+    @Test
     fun `without listeners nothing changes`() = runTest {
         server.enqueue(MockResponse().setBody("plain"))
         assertEquals("plain", transport.execute(HttpRequest(method = "GET", url = server.url("/").toString())).bodyAsText())
