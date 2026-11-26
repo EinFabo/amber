@@ -49,6 +49,37 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   prompt" shows the own words and the addition at its end; a cleanup with own words still spells
   them right.
 
+## Cleanup quality in 18 more languages (2026-11-26, same branch)
+
+- [x] **Eval in 18 more languages**: 64 cases (a self-correction, a negation, a question or command
+  that must not be answered, a short phrase) in French, Spanish, Italian, Portuguese, Dutch,
+  Polish, Turkish, Russian, Chinese, Japanese, Korean, Arabic, Greek, Hindi, and without a pack
+  Swahili, Vietnamese, Indonesian, Ukrainian. DeepSeek kept 63 of 64 right; gpt-oss 120B left two
+  self-corrections in (Polish, Vietnamese), so DeepSeek stays the default.
+- [x] **The guard threw away rightly taken-back corrections**: "el martes no perdón el miércoles"
+  (negation dropped) and "to the whole team actually just to sarah" (length). It now knows "no
+  perdón", "yok hayır", "ні стоп", "hapana subiri", "à không", "eh bukan", and takes "actually",
+  "obwohl", "warte", "sorry" without their comma as a correction when one of the next two words
+  is a preposition or article from just before ("to ... actually just to"); "Ich komme nicht
+  obwohl ich will" and "I don't actually have 3 tickets" stay one sentence.
+- [x] **The eval names the language as the app does** (`LanguageGuess.forDictation`), not the
+  case's raw field. "ohne Überprüfung ... nein, obwohl, stopp, mach mit Überprüfungen" was left in
+  only without a language: then the mixed examples go in, which lack the German "ohne Deckel ...
+  stopp, mit Deckel". With German named, DeepSeek resolves it. Found on the way, each alone enough
+  to keep it unresolved without the German example: "Words: ... when unsure, keep it", the
+  sentence that punctuation said as a word stays a word (likely "stopp" read as "stop", a full
+  stop), and the As-spoken style line; clarifying each did not help, the example does.
+- [x] **Own words keep their letter case**: DeepSeek wrote "SayEmber" for the listed "sayEmber"
+  however the prompt put it; `OwnWords.spelled` puts the listed case back after an accepted
+  cleanup (only the case, never other letters, never inside another word).
+- Result, all 141 cases, DeepSeek: no harm, no false reject, self-corrections 100 %, language kept
+  100 %, $0.0001 per cleanup.
+- [ ] Seen once in six runs: "Okay, danke." (no language named, so the mixed examples) came back
+  as the Japanese example's answer; the guard caught it (language changed) and the dictation went
+  in as said. If it shows up on phones: fewer or other mixed examples for short text.
+- [ ] Two of 43 DeepSeek requests got no answer within the 12 s (Tinfoil, 2026-11-26); the
+  dictation then goes in as recognized. Part of the reliability pass.
+
 ## Frustration review 2026-11-24
 
 - **White disc around the launcher icon (0.35.0-rc4 to 0.36.0-rc1).** The store review's code health (d476ff0) moved the adaptive icon from `mipmap-anydpi-v26` to `mipmap-anydpi`, as lint's ObsoleteSdkInt asks; the release build's resource optimization then drops it (the debug build keeps it), so launchers show the old PNG on a white disc. Back in `mipmap-anydpi-v26`, let off in `app/lint.xml`; checked in a release APK with `aapt2 dump resources` (anydpi entry present). To try on a phone: the icon after the update.

@@ -247,7 +247,7 @@ private suspend fun evaluate(target: Target, variant: String, case: Case, run: I
         error = Legacy.send(recording, target, known?.noThinking.orEmpty(), known?.extraParams.orEmpty(), case)
     }
     val latency = System.currentTimeMillis() - started
-    val raw = recording.last?.takeIf { it.isSuccessful }?.let { runCatching { ChatCleanup.unwrap(content(it.bodyAsText()) ?: "") }.getOrNull() }
+    val raw = recording.last?.takeIf { it.isSuccessful }?.let { runCatching { ChatCleanup.withoutWrapper(case.input, ChatCleanup.unwrap(content(it.bodyAsText()) ?: "")) }.getOrNull() }
     val verdict = raw?.let {
         CleanupGuard.verdict(case.input, it, case.writingStyle, !case.instruction.isNullOrBlank(), language)
     } ?: CleanupGuard.Verdict.EMPTY
