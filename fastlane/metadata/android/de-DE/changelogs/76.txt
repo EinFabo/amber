@@ -1,0 +1,5 @@
+- Die Bereinigung kostet nur noch einen Bruchteil: Tinfoil merkt sich den für alle gleichen Anfang
+- Selbstkorrekturen werden in mehr Sprachen erkannt, ein verlorenes „nicht“ fällt sicherer auf
+- Deine eigenen Wörter behalten ihre Schreibweise, etwa „sayEmber“ oder „iPhone“
+- Hängt Tinfoil, geht nach 4 s ein zweiter Versuch raus; der Verlauf sagt, wenn ein Text unverändert kam
+- Im leeren WhatsApp-Feld steht unter Android 12 und älter kein „Nachricht“ mehr vor deinen Wörtern

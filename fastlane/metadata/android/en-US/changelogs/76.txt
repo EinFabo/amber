@@ -1,0 +1,5 @@
+- The cleanup costs a fraction of what it did: the prompt has one beginning for everyone, which Tinfoil keeps
+- Self-corrections are taken back in more languages, and a lost "not" is caught more reliably
+- Your own words keep their spelling, such as "sayEmber" or "iPhone"
+- If Tinfoil hangs, a second try goes out after 4 s, and History says when a text went in as recognized
+- Dictating into an empty WhatsApp field on Android 12 and older no longer puts "Message" in front of your words
