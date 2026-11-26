@@ -56,8 +56,12 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   begun (`OkHttpTransport` passes only a 2xx answer on piece by piece) - and the other is
   cancelled then; when none has begun within 4 s of the second going out the dictation goes in
   as recognized (it waited up to 12 s before). Only for services that stream (Tinfoil); Amber PC
-  and other non-streaming ones are never asked twice. Diagnostics say "second try" when it won,
-  and its time is not learned for the progress ring. In 141 real cleanups none needed it.
+  and other non-streaming ones are never asked twice. Begun means first words came (a delta with
+  text or reasoning), not a keep-alive. A 429, a refused key or a failed enclave check is not
+  asked again; a 503 not followed by an answer is said as "busy". Diagnostics say "second try"
+  whenever a second request went out, and its time is not learned for the progress ring. In 141
+  real cleanups none needed it. Left: a winner whose stream breaks after it began leaves no
+  fallback (it goes in as recognized, early).
 - [x] A streamed cleanup asks for its usage (`stream_options.include_usage`): tokens and kept
   tokens come in a last event, a start for real costs in the statistics. The eval now streams as
   the app does; Tinfoil sends no cost header with a stream, so streamed runs report tokens only.
@@ -85,13 +89,16 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   self-corrections in (Polish, Vietnamese), so DeepSeek stays the default.
 - [x] **The guard threw away rightly taken-back corrections**: "el martes no perdón el miércoles"
   (negation dropped) and "to the whole team actually just to sarah" (length). It now knows "no
-  perdón", "yok hayır", "ні стоп", "hapana subiri", "à không", "eh bukan", and takes "actually",
-  "obwohl", "warte", "sorry" without their comma as a correction when one of the next two words
-  is a preposition or article from just before ("to ... actually just to"); "Ich komme nicht
-  obwohl ich will" and "I don't actually have 3 tickets" stay one sentence. After the review:
-  prepositions only (an article starts every other clause, "... nicht genommen obwohl die
-  Ärztin ..."), and only "actually" and "obwohl" without a comma ("ich warte im Café", "sorry the
-  train is late" are no corrections).
+  perdón", "yok hayır", "ні стоп", "hapana subiri", "à không", "eh bukan". A rule that took
+  "actually" or "obwohl" without their comma as a correction was tried and dropped after two
+  reviews: in ordinary speech ("Ich war nicht im Büro, obwohl es im Kalender stand", "i'm not going
+  to the gym today i'm actually going to the park") it let a lost "nicht" or number through, and
+  a correction missed only types the dictation as said. So "to the whole team actually just to
+  sarah" stays refused (safe). "sorry," no longer counts as a correction either: it apologizes far
+  more often ("Ich kann heute nicht kommen, sorry, mein Zug fällt aus" kept its "nicht" only by luck).
+- [ ] Still open from the re-review: "actually," and "warte," with their comma still take back
+  ("I can't come, actually, I have a meeting" would let the "can't" go). Older (64bc4f6); weigh
+  against "at three, actually, at four".
 - [x] **The eval names the language as the app does** (`LanguageGuess.forDictation`), not the
   case's raw field. "ohne Überprüfung ... nein, obwohl, stopp, mach mit Überprüfungen" was left in
   only without a language: then the mixed examples go in, which lack the German "ohne Deckel ...

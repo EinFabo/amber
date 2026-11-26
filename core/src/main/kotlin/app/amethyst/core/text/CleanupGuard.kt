@@ -237,40 +237,16 @@ object CleanupGuard {
     /**
      * Everyday words that take something back only when they stand alone, set off before more
      * words ("um drei, obwohl, um vier"): "Ich komme nicht, obwohl ich will" joins a clause.
+     * Never without that comma: a recognizer that leaves it out leaves "obwohl" and "actually"
+     * indistinguishable from the clause and the adverb ("ich war nicht im Büro obwohl es im
+     * Kalender stand"), and a false marker would let a lost "nicht" through - a correction
+     * missed only types the dictation as said. Not "sorry": it apologizes far more often than it
+     * takes back ("Ich kann heute nicht kommen, sorry, mein Zug fällt aus").
      */
-    private val INTERJECTIONS = listOf("obwohl", "warte", "actually", "sorry").map(::phrase)
+    private val INTERJECTIONS = listOf("obwohl", "warte", "actually").map(::phrase)
 
     /** After an interjection: a punctuation mark, then more words. */
     private val SET_OFF = Regex("^\\s*[,.;:!?–—-]+\\s*[\\p{L}\\p{N}]")
-
-    /**
-     * Words a replacement starts with, as the version it replaces did - "to the whole team
-     * actually just to Sarah", "um drei obwohl um vier": prepositions only. Articles and
-     * pronouns start every other clause ("... nicht genommen obwohl die Ärztin es gesagt hat",
-     * "Ich komme nicht obwohl ich will"), and a false marker would let a lost "nicht" through.
-     */
-    private val PARALLEL = setOf(
-        "to", "at", "on", "in", "for", "with", "from", "by",
-        "um", "am", "auf", "im", "mit", "für", "zu", "zum", "zur", "von", "bei", "nach",
-    )
-
-    /**
-     * The interjections that take back without their comma ([parallel]). Not "warte" - also the
-     * verb ("ich warte im Café") - nor "sorry", which starts the next sentence ("sorry the
-     * train is late") or a phrase of its own ("sorry to say").
-     */
-    private val UNPUNCTUATED = listOf("obwohl", "actually").map(::phrase)
-
-    /**
-     * An interjection a recognizer wrote without its comma still takes back when what follows
-     * starts the way the part before it did: one of the next two words is a [PARALLEL] word
-     * among the six before it.
-     */
-    private fun parallel(lower: String, at: IntRange): Boolean {
-        val before = FIRST_WORD.findAll(lower.substring(0, at.first)).map { it.value }.toList().takeLast(6)
-        val after = FIRST_WORD.findAll(lower.substring(at.last + 1)).map { it.value }.take(2).toList()
-        return after.any { it in PARALLEL && it in before }
-    }
 
     /** "nein" or "no," - an answer at the very start, a correction anywhere later. */
     private val NO = Regex("(?<![\\p{L}\\p{N}])(nein(?![\\p{L}\\p{N}])|no\\s*,)")
@@ -284,11 +260,10 @@ object CleanupGuard {
         val phrases = (CORRECTION_PHRASES + UNSPACED_CORRECTIONS).asSequence().flatMap { it.findAll(lower) }.map { it.range }
         val interjections = INTERJECTIONS.asSequence().flatMap { it.findAll(lower) }.map { it.range }
             .filter { SET_OFF.containsMatchIn(lower.substring(it.last + 1)) }
-        val unpunctuated = UNPUNCTUATED.asSequence().flatMap { it.findAll(lower) }.map { it.range }.filter { parallel(lower, it) }
         // "Nein, ich habe keine Zeit." answers; "um drei, nein, um vier" and "... Nein, mit ..." correct.
         val firstWord = FIRST_WORD.find(lower)?.range?.last
         val no = if (firstWord == null) emptySequence() else NO.findAll(lower).map { it.range }.filter { it.first > firstWord }
-        return phrases + interjections + unpunctuated + no
+        return phrases + interjections + no
     }
 
     /** A self-correction: what is still said after the last marker. */

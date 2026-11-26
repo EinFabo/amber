@@ -103,21 +103,18 @@ class CleanupGuardTest {
         assertEquals(Verdict.OK, verdict("ich komme um drei, nein, um vier", "Ich komme um vier."))
         assertEquals(Verdict.OK, verdict("wir brauchen zwei ich meine drei stühle", "Wir brauchen drei Stühle."))
         assertEquals(Verdict.OK, verdict("das geht nicht, quatsch, das geht doch", "Das geht doch."))
-        // The eval in 18 languages (2026-11-26): both were taken back rightly and thrown away.
-        assertEquals(Verdict.OK, verdict("send it to the whole team actually just to sarah", "Send it just to Sarah."))
+        // The eval in 18 languages (2026-11-26): taken back rightly and thrown away before.
         assertEquals(Verdict.OK, verdict("el pedido llega el martes no perdón el miércoles", "El pedido llega el miércoles."))
         assertEquals(Verdict.OK, verdict("toplantı salı günü yok hayır çarşamba günü", "Toplantı çarşamba günü."))
     }
 
     @Test
-    fun `an interjection without its comma takes back only when the replacement starts like the version before`() {
-        for (text in listOf("send it to the whole team actually just to sarah", "um drei obwohl um vier", "at three actually at four")) {
-            assertTrue(CleanupGuard.hasCorrectionMarker(text), text)
-        }
-        for (text in listOf("Ich komme nicht obwohl ich will", "I actually like it", "we actually went to the beach", "I don't actually have 3 tickets")) {
+    fun `an interjection without its comma is no correction`() {
+        // Missed, the dictation goes in as said - safe. "Send it just to Sarah." stays refused.
+        assertEquals(Verdict.LENGTH, verdict("send it to the whole team actually just to sarah", "Send it just to Sarah."))
+        for (text in listOf("um drei obwohl um vier", "Ich komme nicht obwohl ich will", "I actually like it", "I don't actually have 3 tickets")) {
             assertFalse(CleanupGuard.hasCorrectionMarker(text), text)
         }
-        // Still one sentence, so a lost "don't" is caught.
         assertEquals(Verdict.NEGATION_DROPPED, verdict("I don't actually have 3 tickets", "I actually have 3 tickets."))
     }
 
@@ -139,6 +136,25 @@ class CleanupGuardTest {
             verdict("ich habe 3 pakete für die firma bekommen sorry die lieferung war spät", "Ich habe Pakete für die Firma bekommen, sorry, die Lieferung war spät."),
         )
         assertEquals(Verdict.NEGATION_DROPPED, verdict("i can't make it to the meeting sorry to say", "I can make it to the meeting, sorry to say."))
+    }
+
+    @Test
+    fun `ordinary sentences with actually or obwohl keep every negation and number`() {
+        // The re-review of 2026-11-26: each passed while "actually" and "obwohl" took back without a comma.
+        val cases = listOf(
+            "i won't be in the office tomorrow i'll actually be in munich" to "I'll be in the office tomorrow, I'll actually be in Munich.",
+            "i'm not going to the gym today i'm actually going to the park" to "I'm going to the gym today, I'm actually going to the park.",
+            "i was not at home i was actually at work" to "I was at home, I was actually at work.",
+            "we didn't stay in the hotel we actually stayed in a tent" to "We stayed in the hotel, we actually stayed in a tent.",
+            "Ich war nicht im Büro, obwohl es im Kalender stand." to "Ich war im Büro, obwohl es im Kalender stand.",
+            "ich kann nicht zu dir kommen obwohl ich zu dir wollte" to "Ich kann zu dir kommen, obwohl ich zu dir wollte.",
+            "Ich habe nicht mit ihm gesprochen, obwohl ich mit ihr gesprochen habe." to "Ich habe mit ihm gesprochen, obwohl ich mit ihr gesprochen habe.",
+            "das paket ist nicht bei der post angekommen obwohl es bei der post abgegeben wurde" to "Das Paket ist bei der Post angekommen, obwohl es bei der Post abgegeben wurde.",
+            "Ich kann heute nicht kommen, sorry, mein Zug fällt aus." to "Ich kann heute kommen, sorry, mein Zug fällt aus.",
+        )
+        for ((said, reply) in cases) assertEquals(Verdict.NEGATION_DROPPED, verdict(said, reply), said)
+        assertEquals(Verdict.NUMBER_DROPPED, verdict("i paid 50 euros for the ticket it was actually for two people", "I paid euros for the ticket, it was actually for two people."))
+        assertEquals(Verdict.NUMBER_DROPPED, verdict("ich habe 3 tage auf die antwort gewartet obwohl auf der seite 24 stunden stand", "Ich habe Tage auf die Antwort gewartet, obwohl auf der Seite 24 Stunden stand."))
     }
 
     @Test

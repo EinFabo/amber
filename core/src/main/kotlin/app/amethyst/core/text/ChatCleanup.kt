@@ -150,13 +150,15 @@ class ChatCleanup(
      * begun to answer within [FIRST_ANSWER_MS]: a streamed answer starts within a second
      * (DeepSeek on Tinfoil: 99 % of whole answers within 2.5 s, 2026-11-26), so one that has not
      * begun is stuck on a busy server - and Tinfoil hands every request to any of its servers,
-     * so a second one lands elsewhere. A first try that fails outright before that (a server
-     * error, no connection) gets its second try at once; a rate limit (429) does not, it holds
-     * for half a minute. Only a successful answer that has begun, or has come, wins; the other
-     * is cancelled then. When none has begun within [FIRST_ANSWER_MS] after the second went
-     * out, the dictation goes in as recognized instead of after the whole timeout. A service
-     * that does not stream (Amber PC, a model on someone's own computer) may rightly take
-     * longer and is never asked twice.
+     * so a second one lands elsewhere. Begun means its first words came ([FirstWords]), not a
+     * keep-alive. A first try that fails outright before that for want of a connection or with
+     * a server error gets its second try at once; a rate limit (429), a refused key or an
+     * enclave that failed its check does not - asking again changes nothing. Only a successful
+     * answer that has begun, or has come, wins; the other is cancelled then. When none has begun
+     * within [FIRST_ANSWER_MS] after the second went out, the dictation goes in as recognized
+     * instead of after the whole timeout, with the failure seen if there was one. A service that
+     * does not stream (Amber PC, a model on someone's own computer) may rightly take longer and
+     * is never asked twice. The pair's second: whether a second request went out.
      */
     private suspend fun hedged(request: HttpRequest, progress: (() -> StreamProgress)?): Result<Pair<SecureChannel.Sent, Boolean>> =
         coroutineScope {
@@ -164,12 +166,13 @@ class ChatCleanup(
             val tries = arrayOfNulls<Deferred<Result<SecureChannel.Sent>>>(2)
             fun launch(i: Int, timeoutMs: Long) {
                 val pieces = progress?.invoke()
+                val words = FirstWords { begun[i].complete(Unit) }
                 tries[i] = async {
                     channel.send(
                         request.copy(
                             timeoutMs = timeoutMs,
                             onReceive = { piece ->
-                                begun[i].complete(Unit)
+                                words.take(piece)
                                 pieces?.take(piece)
                             },
                         ),
@@ -188,13 +191,11 @@ class ChatCleanup(
                 }
             }
 
-            fun won(i: Int): Boolean {
-                tries.forEachIndexed { j, other -> if (j != i) other?.cancel() }
-                return i == 1
-            }
+            fun noAnswer(): Result<SecureChannel.Sent> = Result.failure(
+                SttFailure(Problem.NoAnswerInTime(channel.displayName), "no answer began within ${FIRST_ANSWER_MS} ms of a second try"),
+            )
 
             launch(0, request.timeoutMs)
-            var last: Result<SecureChannel.Sent>
             val first = next(listOf(0), FIRST_ANSWER_MS)
             when {
                 first == null -> launch(1, (request.timeoutMs - FIRST_ANSWER_MS).coerceAtLeast(FIRST_ANSWER_MS))
@@ -202,36 +203,71 @@ class ChatCleanup(
                 !retryable(first.second!!) -> return@coroutineScope first.second!!.map { it to false }
                 else -> launch(1, request.timeoutMs)
             }
-            last = first?.second ?: Result.failure(
-                SttFailure(Problem.NoAnswerInTime(channel.displayName), "no answer began within ${2 * FIRST_ANSWER_MS} ms, two tries"),
-            )
+            // The failure seen so far, said when nothing better comes: a 503 is "busy", not "no answer".
+            var failed: Result<SecureChannel.Sent>? = first?.second
             val live = mutableListOf(1).apply { if (first == null) add(0, 0) }
-            val ended = withTimeoutOrNull(FIRST_ANSWER_MS) {
+            val winner = withTimeoutOrNull(FIRST_ANSWER_MS) {
                 while (live.isNotEmpty()) {
                     val (i, result) = next(live, Long.MAX_VALUE) ?: break
                     if (result == null || good(result)) return@withTimeoutOrNull i
                     live.remove(i)
-                    last = result
+                    failed = result
                 }
                 null
             }
-            if (ended == null) {
+            if (winner == null) {
                 tries.forEach { it?.cancel() }
-                return@coroutineScope (if (live.isEmpty()) last else Result.failure(
-                    SttFailure(Problem.NoAnswerInTime(channel.displayName), "no answer began within ${2 * FIRST_ANSWER_MS} ms, two tries"),
-                )).map { it to false }
+                return@coroutineScope (failed ?: noAnswer()).map { it to true }
             }
-            val second = won(ended)
-            tries[ended]!!.await().map { it to second }
+            tries.forEachIndexed { j, other -> if (j != winner) other?.cancel() }
+            tries[winner]!!.await().map { it to true }
         }
 
     /** A try that answered: sent, and the server said yes. */
     private fun good(result: Result<SecureChannel.Sent>): Boolean = result.getOrNull()?.response?.isSuccessful == true
 
-    /** A failed try worth one more at once: no connection, a broken one, a server error - not a rate limit. */
+    /**
+     * A failed try worth one more at once: no connection, no answer, a server error. Not a rate
+     * limit, a refused key, or an enclave that failed its check - asking again changes nothing,
+     * and a check fetched anew would outlast the wait.
+     */
     private fun retryable(result: Result<SecureChannel.Sent>): Boolean {
-        val code = result.getOrNull()?.response?.code ?: return true
-        return code >= 500
+        result.getOrNull()?.let { return it.response.code >= 500 }
+        val problem = (result.exceptionOrNull() as? SttFailure)?.problem
+        return problem is Problem.NoConnection || problem is Problem.NoAnswerInTime
+    }
+
+    /**
+     * Calls [begun] once a streamed answer's first words come - a delta with text or reasoning,
+     * or its end - not on a keep-alive comment or an empty first event. Whole lines only, as
+     * [StreamProgress] reads them.
+     */
+    private class FirstWords(private val begun: () -> Unit) {
+        private var pending = ByteArray(0)
+        private var done = false
+
+        fun take(piece: ByteArray) {
+            if (done) return
+            val all = pending + piece
+            val end = all.lastIndexOf('\n'.code.toByte())
+            if (end < 0) {
+                pending = all
+                return
+            }
+            pending = all.copyOfRange(end + 1, all.size)
+            val text = all.decodeToString(0, end + 1)
+            val words = text.lineSequence().map { it.trim() }.any { it == "data: [DONE]" || it == "data:[DONE]" } ||
+                events(text).any { choice ->
+                    val delta = choice["delta"] as? JsonObject
+                    listOf("content", "reasoning_content", "reasoning").any { key ->
+                        (delta?.get(key) as? JsonPrimitive)?.contentOrNull?.isNotEmpty() == true
+                    } || (choice["finish_reason"] as? JsonPrimitive)?.contentOrNull != null
+                }
+            if (words) {
+                done = true
+                begun()
+            }
+        }
     }
 
     companion object {
