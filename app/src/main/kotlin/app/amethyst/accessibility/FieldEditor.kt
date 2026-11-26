@@ -357,13 +357,17 @@ class FieldEditor(private val service: AccessibilityService, private val inserte
 
     /**
      * The node's text and selection; a field showing its placeholder is empty, also one that
-     * only hands out its hint as text ([FieldText.contents]), as the insertion reads it.
+     * only hands out its hint as text ([FieldText.contents]) or offers nothing on the text it
+     * hands out ([TextInserter.placeholderAsText]), as the insertion reads it.
      */
     private fun read(node: AccessibilityNodeInfo): FieldState? {
         if (!node.refresh()) return null
         val start = node.textSelectionStart
         val end = node.textSelectionEnd
-        val text = FieldText.contents(node.text, node.hintText, node.isShowingHintText, start, end)
+        val text = FieldText.contents(
+            node.text, node.hintText, node.isShowingHintText, start, end,
+            editorEmpty = TextInserter.placeholderAsText(node).takeIf { it },
+        )
         return if (start in 0..text.length && end in 0..text.length) FieldState(text, start, end) else FieldState(text, text.length)
     }
 
