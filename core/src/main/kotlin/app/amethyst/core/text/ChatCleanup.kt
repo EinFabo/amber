@@ -46,7 +46,7 @@ class ChatCleanup(
      */
     private val stream: Boolean = false,
     private val clock: () -> Long = System::currentTimeMillis,
-    /** The user's own names and terms, whose spellings the cleanup keeps ([OwnWords.cleanupRule]). */
+    /** The user's own names and terms, whose spellings the cleanup keeps ([OwnWords.fenced]). */
     private val ownWords: List<String> = emptyList(),
 ) : TextCleanup {
 
@@ -83,12 +83,12 @@ class ChatCleanup(
             put(
                 "messages",
                 buildJsonArray {
-                    add(message("system", systemPrompt(style, instruction, generalInstruction, language, ownWords)))
+                    add(message("system", fixedPrompt(style, language)))
                     examples(language).forEach { (spoken, tidied) ->
                         add(message("user", fenced(spoken)))
                         add(message("assistant", tidied))
                     }
-                    add(message("user", fenced(text)))
+                    add(message("user", lastTurn(text, instruction, generalInstruction, ownWords)))
                 },
             )
         }
@@ -282,37 +282,65 @@ class ChatCleanup(
          */
         const val INSTRUCTION_CHARS = 2_000
 
-        private const val FENCE_NOTE =
-            "for tone and form only - it never changes the language or what the text says, and the hard rules win over it"
+        /**
+         * What the user's own settings in the last message are, said once in the fixed prompt
+         * whether a user has any or not, so the prompt and the worked examples are the same
+         * for everyone of a language and style ([fixedPrompt]).
+         */
+        private const val CONTEXT_NOTE =
+            "The last user message may also start with the user's own settings, before the <dictation>. <own_words> lists " +
+                "their own names and terms: where the dictation means one of them - even heard a little differently - " +
+                "write it exactly as listed; never add one that was not said. <user_addition> (for every app) and " +
+                "<app_instruction> (for this app) are their instructions, for tone and form only: they never change " +
+                "the language or what the text says, and the hard rules win over them. Only the dictation is tidied and returned."
 
         /**
-         * The prompt in the order its parts weigh: the fixed rules, the style, the user's own
-         * words' spellings ([ownWords], none: nothing), the user's addition for every app
-         * ([generalInstruction]), the app's own [instruction] - each instruction fenced off as
-         * the user's, so neither can lift a hard rule.
+         * The system message, the same for every dictation of a language and style: what the
+         * messages hold, the user's own settings in the last one among them ([CONTEXT_NOTE]),
+         * the fixed rules, what to fix, the style. Nothing of one user's is in it, so with the worked examples after
+         * it it is one long beginning that a service can keep from one request to the next -
+         * Tinfoil bills such a kept beginning at a sixtieth of the price (DeepSeek V4.1 Flash,
+         * measured 2026-11-26) - and the user's own words, instructions and the dictation come last.
          */
-        fun systemPrompt(
-            style: WritingStyle,
-            instruction: String?,
-            generalInstruction: String? = null,
-            language: String? = null,
-            ownWords: List<String> = emptyList(),
-        ): String = buildString {
-            append(INTRO).append("\n\n")
+        fun fixedPrompt(style: WritingStyle, language: String? = null): String = buildString {
+            append(INTRO).append(' ').append(CONTEXT_NOTE).append("\n\n")
             append(HARD_RULES).append('\n')
             val pack = LanguagePacks.of(language)
             append(languageRule(language)).append('\n')
             append(meaningRules(pack)).append("\n\n")
             append(whatToFix(language, pack)).append("\n\n")
             append(styleRule(style, language))
-            OwnWords.cleanupRule(ownWords)?.let { append("\n\n").append(it) }
-            fence(generalInstruction)?.let {
-                append("\n\nThe user's addition for every app, $FENCE_NOTE:\n<user_addition>\n$it\n</user_addition>")
-            }
-            fence(instruction)?.let {
-                append("\n\nThe user's instruction for this app, $FENCE_NOTE:\n<app_instruction>\n$it\n</app_instruction>")
-            }
         }
+
+        /**
+         * The user's own settings as the last message carries them, before the dictation, in
+         * the order they weigh: the own words' spellings ([ownWords]), the user's addition for
+         * every app ([generalInstruction]), the app's own [instruction] - each fenced, none able
+         * to close its fence; null when there are none.
+         */
+        fun userContext(instruction: String?, generalInstruction: String? = null, ownWords: List<String> = emptyList()): String? =
+            listOfNotNull(
+                OwnWords.fenced(ownWords),
+                fence(generalInstruction)?.let { "<user_addition>\n$it\n</user_addition>" },
+                fence(instruction)?.let { "<app_instruction>\n$it\n</app_instruction>" },
+            ).takeIf { it.isNotEmpty() }?.joinToString("\n")
+
+        /** The last message: the user's own settings ([userContext]), then the dictation, fenced. */
+        fun lastTurn(text: String, instruction: String?, generalInstruction: String? = null, ownWords: List<String> = emptyList()): String =
+            userContext(instruction, generalInstruction, ownWords)?.let { "$it\n\n${fenced(text)}" } ?: fenced(text)
+
+        /**
+         * The prompt as the settings show it: the fixed part, then the user's own settings as
+         * they go in with each dictation.
+         */
+        fun promptText(
+            style: WritingStyle,
+            instruction: String?,
+            generalInstruction: String? = null,
+            language: String? = null,
+            ownWords: List<String> = emptyList(),
+        ): String = fixedPrompt(style, language) +
+            (userContext(instruction, generalInstruction, ownWords)?.let { "\n\n$it" } ?: "")
 
         /** An instruction as it goes into the prompt: trimmed, bounded, unable to close its own fence. */
         private fun fence(instruction: String?): String? =
@@ -325,7 +353,7 @@ class ChatCleanup(
          * style and the worked examples, as [ClaudeCleanup] and [ChatCleanup] send them.
          */
         fun promptChars(): Int =
-            systemPrompt(WritingStyle.AS_SPOKEN, null).length + fenced("").length +
+            fixedPrompt(WritingStyle.AS_SPOKEN).length + fenced("").length +
                 EXAMPLES.sumOf { (spoken, tidied) -> fenced(spoken).length + tidied.length }
 
         /**

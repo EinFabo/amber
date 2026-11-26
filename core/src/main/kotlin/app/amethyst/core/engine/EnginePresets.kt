@@ -169,7 +169,11 @@ object EnginePresets {
     /*
      * Tinfoil prices from its public model config (api.tinfoil.sh/api/config/models), October
      * 2026, worked out for a ~15 s dictation: about 190 audio tokens in (Voxtral reads ~12.5 a
-     * second) and 60 text tokens out; a cleanup about 220 tokens in and 70 out, reasoning off.
+     * second) and 60 text tokens out. A cleanup's notes are Tinfoil's own bills
+     * (X-Tinfoil-Usage-Metrics), measured with tools/cleanup-eval on 2026-11-26: about 830
+     * tokens in, most of them the prompt and worked examples, and some 15 out. DeepSeek bills a
+     * beginning it has kept from an earlier request at $0.01 per million instead of $0.60, the
+     * others bill every token in full - so DeepSeek is the cheapest by far.
      */
 
     /** Tinfoil's speech models behind the router (POST /v1/audio/transcriptions). */
@@ -183,21 +187,22 @@ object EnginePresets {
 
     /** Tinfoil's chat models, for cleaning up transcripts; recommended first. */
     val TINFOIL_CLEANUP_MODELS = listOf(
-        // $0.65 / $1.45; reasoning on by default, switched off here.
+        // $0.60 / $1.45, a kept beginning $0.01; reasoning on by default, switched off here.
+        // Measured: $0.00006 to $0.0001 with the prompt kept, $0.0005 without.
         ModelChoice(
-            "deepseek-v4-1-flash", "DeepSeek V4.1 Flash", "smart and fast · ~\$0.00025",
-            recommended = true, noThinking = mapOf("thinking" to false), usdPerMIn = 0.65, usdPerMOut = 1.45,
+            "deepseek-v4-1-flash", "DeepSeek V4.1 Flash", "smart and cheapest · ~\$0.0001",
+            recommended = true, noThinking = mapOf("thinking" to false), usdPerMIn = 0.60, usdPerMOut = 1.45,
         ),
-        // $0.40 / $1.00; reasoning on by default, switched off here.
-        ModelChoice("gemma4-31b", "Gemma 4", "cheapest · ~\$0.00016", noThinking = mapOf("enable_thinking" to false), usdPerMIn = 0.40, usdPerMOut = 1.00),
+        // $0.40 / $1.00, nothing off for a kept beginning; reasoning on by default, switched off here.
+        ModelChoice("gemma4-31b", "Gemma 4", "steady · ~\$0.0003", noThinking = mapOf("enable_thinking" to false), usdPerMIn = 0.40, usdPerMOut = 1.00),
         // $0.15 / $0.60, but it always reasons first: cheap tokens, slower answers.
         ModelChoice("gpt-oss-120b", "gpt-oss", "always reasons, slower · ~\$0.0002", usdPerMIn = 0.15, usdPerMOut = 0.60),
         // $1.75 / $2.75; no reasoning.
         ModelChoice("llama3-3-70b", "Llama 3.3", "steady · ~\$0.0006", usdPerMIn = 1.75, usdPerMOut = 2.75),
         // $1.80 / $5.75; its reasoning cannot be switched off.
         ModelChoice("glm-5-3", "GLM 5.3", "reasons, pricier · ~\$0.0008+", usdPerMIn = 1.80, usdPerMOut = 5.75),
-        // $4 / $20.
-        ModelChoice("kimi-k3", "Kimi K3", "overkill here · ~\$0.0023", usdPerMIn = 4.0, usdPerMOut = 20.0),
+        // $4 / $20, a kept beginning $0.40; it always reasons. Replaced Kimi K3 on 2026-11-12.
+        ModelChoice("kimi-k3-1-pro", "Kimi K3.1 Pro", "overkill here · ~\$0.003+", usdPerMIn = 4.0, usdPerMOut = 20.0),
     )
 
     /** No address or model filled in: a made-up one only looked configured and never worked. */

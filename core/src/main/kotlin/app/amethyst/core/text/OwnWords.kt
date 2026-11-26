@@ -11,7 +11,7 @@ package app.amethyst.core.text
  *   the text before it, at [PROMPT_CHARS].
  * - A small Whisper writes its prompt back on silence or very short audio: a text that is
  *   nothing but the list again ([echoed]) counts as nothing heard.
- * - The cleanup: [cleanupRule], every word, as spellings to keep.
+ * - The cleanup: [fenced], every word, as spellings to keep.
  *
  * Bounded: [MAX_WORDS] words of up to [MAX_CHARS] characters. They live in the settings, on the
  * phone, and are never logged.
@@ -138,13 +138,13 @@ object OwnWords {
     const val TAG = "own_words"
 
     /**
-     * The cleanup's rule for the words, or null without any: their spellings are kept where the
-     * dictation means them, and they are never put in where it does not.
+     * The words as the cleanup's last message carries them, fenced, or null without any. What
+     * they are for - their spellings kept where the dictation means them, never put in where it
+     * does not - is in the cleanup's fixed prompt ([ChatCleanup.fixedPrompt]), the same for
+     * everyone, so the words alone come after the worked examples.
      */
-    fun cleanupRule(words: List<String>): String? {
+    fun fenced(words: List<String>): String? {
         val kept = bounded(words).takeIf { it.isNotEmpty() } ?: return null
-        return "Spellings: the user's own names and terms. Where the dictation means one of them - " +
-            "even heard a little differently - write it exactly as listed. Never add one that was not said.\n" +
-            "<$TAG>\n${kept.joinToString("\n")}\n</$TAG>"
+        return "<$TAG>\n${kept.joinToString("\n")}\n</$TAG>"
     }
 }

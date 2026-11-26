@@ -9,7 +9,7 @@
     <string name="cleanup_addition_placeholder">z. B. Zahlen als Ziffern schreiben</string>
     <string name="char_count">%1$d / %2$d</string>
     <string name="cleanup_view_prompt">Anweisung an das Modell ansehen</string>
-    <string name="cleanup_prompt_note">Gezeigt für den Stil „Wie gesprochen“. Am Ende stehen Stil und eigene Anweisung der App und, wenn bekannt, die Sprache des Diktats. Vor dem Diktat folgen %1$d ausgearbeitete Beispiele. Das Modell bekommt die Anweisung auf Englisch.</string>
+    <string name="cleanup_prompt_note">Gezeigt für den Stil „Wie gesprochen“. Ist die Sprache des Diktats bekannt, nennt die Anweisung sie. Danach folgen %1$d ausgearbeitete Beispiele und mit jedem Diktat deine eigenen Wörter und Anweisungen, so wie hier am Ende. Das Modell bekommt die Anweisung auf Englisch.</string>
     <string name="cleanup_set_up_first">Erst einrichten</string>
     <string name="cleanup_no_model">%1$s bietet gerade kein Modell für die Bereinigung an.</string>
     <string name="cleanup_leaves_phone">Für die Bereinigung verlässt der erkannte Text das Handy, deine Aufnahme nicht. Bei jedem Diktat steht, wohin sein Text ging.</string>

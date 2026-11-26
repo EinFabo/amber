@@ -14,7 +14,7 @@
 #
 # Options: --models provider:model,...  (tinfoil, groq, openai, amberpc)
 #          --variant B|A|AB  (B: the prompt in the code; A: the prompt of 0.26.3)
-#          --repeat N  --cases FILE  --only IDS_OR_GROUPS  --out FILE  --dry-run
+#          --repeat N  --cases FILE  --only IDS_OR_GROUPS  --out FILE  --pause-ms N  --dry-run
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 exec ./gradlew -q :core:cleanupEval --args="$*"

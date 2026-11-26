@@ -9,7 +9,7 @@
     <string name="cleanup_addition_placeholder">For example: write numbers as digits</string>
     <string name="char_count">%1$d / %2$d</string>
     <string name="cleanup_view_prompt">View system prompt</string>
-    <string name="cleanup_prompt_note">The prompt for the As spoken style. Each app\'s style and instruction are added at the end, then the dictation\'s language if known and %1$d examples. It\'s always sent in English.</string>
+    <string name="cleanup_prompt_note">The prompt for the As spoken style. It names the dictation\'s language when it\'s known. Then come %1$d examples, and with every dictation your own words and instructions, as at the end here. It\'s always sent in English.</string>
     <string name="cleanup_set_up_first">Set up first</string>
     <string name="cleanup_no_model">%1$s has no cleanup model available right now.</string>
     <string name="cleanup_leaves_phone">The recognized text leaves the phone for the cleanup, but your recording doesn\'t. Each dictation shows where its text went.</string>

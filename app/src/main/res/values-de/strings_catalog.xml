@@ -15,12 +15,12 @@
 
     <string name="catalog_voxtral">am genauesten · ca. 0,0001&#160;$ pro Diktat</string>
     <string name="catalog_tinfoil_whisper">über 90 Sprachen · 0,01&#160;$ pro Diktat</string>
-    <string name="catalog_gemma">am günstigsten · ca. 0,00016&#160;$</string>
+    <string name="catalog_gemma">zuverlässig · ca. 0,0003&#160;$</string>
     <string name="catalog_gpt_oss_120b">denkt immer nach, langsamer · ca. 0,0002&#160;$</string>
     <string name="catalog_llama_tinfoil">zuverlässig · ca. 0,0006&#160;$</string>
     <string name="catalog_glm">denkt nach, teurer · ab ca. 0,0008&#160;$</string>
-    <string name="catalog_kimi">mehr als nötig · ca. 0,0023&#160;$</string>
-    <string name="catalog_deepseek">klug und schnell · ca. 0,00025&#160;$</string>
+    <string name="catalog_kimi">mehr als nötig · ab ca. 0,003&#160;$</string>
+    <string name="catalog_deepseek">klug, am günstigsten · ca. 0,0001&#160;$</string>
     <string name="catalog_groq_turbo">schnell · 0,04&#160;$ pro Stunde</string>
     <string name="catalog_groq_large">etwas genauer · 0,11&#160;$ pro Stunde</string>
     <string name="catalog_groq_llama70">denkt nicht nach, zuverlässig</string>

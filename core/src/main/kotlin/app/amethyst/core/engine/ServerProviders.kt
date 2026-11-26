@@ -51,12 +51,20 @@ data class ServerProvider(
      * that refuses it would cost every dictation a second request.
      */
     val takesPrompt: Boolean = false,
+    /**
+     * Cleanup models the service replaced, by the id it took over under: a choice saved before
+     * goes on working instead of failing every dictation's cleanup with "model unknown".
+     */
+    val renamedCleanupModels: Map<String, String> = emptyMap(),
 ) {
     /** The lists came from the server, so they are all it takes; nothing else is typed. */
     val listsItself: Boolean get() = listedBy != null
 
     fun speechModel(id: String?): ModelChoice? = speechModels.firstOrNull { it.id == id }
     fun cleanupModel(id: String?): ModelChoice? = cleanupModels.firstOrNull { it.id == id }
+
+    /** The id a saved cleanup model [id] goes out under today ([renamedCleanupModels]). */
+    fun currentCleanupModel(id: String): String = renamedCleanupModels[id] ?: id
 
     /**
      * A chosen model [id] the server's own list ([models]) no longer has, said as such. It is
@@ -82,6 +90,8 @@ object ServerProviders {
         fixedAddress = true,
         streamsChat = true,
         keyPage = "https://tinfoil.sh",
+        // Kimi K3 went offline on 2026-11-12; K3.1 Pro took its place (Tinfoil's changelog).
+        renamedCleanupModels = mapOf("kimi-k3" to "kimi-k3-1-pro"),
     )
 
     /*

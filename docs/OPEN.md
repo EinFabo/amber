@@ -4,6 +4,51 @@ As of 2026-10-28, after 0.12.0. Urgent things at the top, later stages at the bo
 was called Amber until 2026-11-17 and Embersay until 2026-11-25; the sections below say the name
 the app had on their date.
 
+## Cleanup prompt: the price (2026-11-26, branch `cleanup-prompt-cost`)
+
+Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in the eval's report):
+
+- **Tinfoil keeps a prompt's beginning between requests**, in blocks of 128 tokens, on each server
+  of a model separately (DeepSeek runs on at least four: inf15-0, inf15-1, inf16-0, inf28-0). A
+  kept beginning was still there after 20 minutes on its server; a request that lands on another
+  server pays in full. DeepSeek V4.1 Flash bills a kept token at $0.01 per million instead of
+  $0.60; Gemma 4, gpt-oss and Llama keep it too but bill it in full.
+- **What one cleanup costs** (about 830 tokens in, 15 out): DeepSeek $0.00006 to $0.0001 with the
+  beginning kept, $0.0005 without; Gemma 4 about $0.0003 to $0.0004 either way. DeepSeek is the
+  cheapest by far, not Gemma as the picker said. A typical user (180 dictations a month) costs
+  about $0.02 a month in cleanups. Shortening the prompt would save almost nothing on DeepSeek
+  and was left alone.
+- [x] **One beginning for everyone of a language and style.** The system message
+  (`ChatCleanup.fixedPrompt`) holds nothing of one user's any more; the own words, the addition for
+  every app and the app's instruction come in the last message, fenced, before the dictation
+  (`userContext`, `lastTurn`), and the fixed part says once what those tags are. Before, a user
+  with own words or an instruction had a beginning of their own from the middle of the system
+  message on, so the worked examples after it were paid in full on every server that had not seen
+  that user yet. Eval (77 cases, DeepSeek): the same results as the old prompt within noise; own
+  words and "Sie-Form" are followed. Claude's cleanup gets the same layout.
+- [x] Picker labels from the measurements: DeepSeek "smart and cheapest · ~$0.0001", Gemma
+  "steady · ~$0.0003"; DeepSeek's input price $0.60 (was $0.65).
+- [x] **Kimi K3 went offline on 2026-11-12**; the list has Kimi K3.1 Pro, and a saved `kimi-k3`
+  goes out as `kimi-k3-1-pro` (`ServerProvider.renamedCleanupModels`) instead of failing every
+  cleanup with "model unknown".
+- [x] Eval: tokens, kept tokens and the cost per request and in total; four own-words cases;
+  `--pause-ms`. Run: `TINFOIL_API_KEY="$(cat ~/.config/sayember/tinfoil.key)" tools/cleanup-eval/run.sh --models tinfoil:deepseek-v4-1-flash --repeat 1`.
+- [ ] **Tinfoil's rate limit**: Gemma answered 429 after about 40 quick requests, and again with
+  1.5 s pauses while DeepSeek ran beside it on the same key - the limit looks like one per key
+  across models. For the Pro plan with one key this needs Tinfoil's number (or a higher limit),
+  and the app should say when a cleanup was skipped for it rather than type the raw text silently.
+- [ ] Statistics estimate DeepSeek's cleanup at the full price (`ServerCost` knows no kept
+  tokens), about five times too high. Better: the reply's `usage` (prompt, cached, completion).
+- [ ] Seen in the eval, with the old prompt and the new alike: "ohne Überprüfung ... nein,
+  obwohl, stopp, mach mit Überprüfungen" stays unresolved; "einkaufsliste tomaten gurken käse
+  milch und brot" comes back as one line, not a list; "say ember" with "Sie-Form" became
+  "SayEmber"; once "amber pc läuft auf dem laptop" lost its name ("Der PC läuft ...").
+- [ ] Idea: Voxtral Small also answers chat requests with audio in them, so one request could
+  recognize and tidy. Not cheaper than DeepSeek with a kept beginning, but one round trip less.
+- To try on a phone: the cleanup picker's labels in both languages; Settings, cleanup, "view the
+  prompt" shows the own words and the addition at its end; a cleanup with own words still spells
+  them right.
+
 ## Frustration review 2026-11-24
 
 - **White disc around the launcher icon (0.35.0-rc4 to 0.36.0-rc1).** The store review's code health (d476ff0) moved the adaptive icon from `mipmap-anydpi-v26` to `mipmap-anydpi`, as lint's ObsoleteSdkInt asks; the release build's resource optimization then drops it (the debug build keeps it), so launchers show the old PNG on a white disc. Back in `mipmap-anydpi-v26`, let off in `app/lint.xml`; checked in a release APK with `aapt2 dump resources` (anydpi entry present). To try on a phone: the icon after the update.

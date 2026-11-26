@@ -20,12 +20,12 @@
 
     <string name="catalog_voxtral">most accurate · ~$0.0001 per dictation</string>
     <string name="catalog_tinfoil_whisper">90+ languages · $0.01 per dictation</string>
-    <string name="catalog_gemma">cheapest · ~$0.00016</string>
+    <string name="catalog_gemma">steady · ~$0.0003</string>
     <string name="catalog_gpt_oss_120b">always reasons, slower · ~$0.0002</string>
     <string name="catalog_llama_tinfoil">steady · ~$0.0006</string>
     <string name="catalog_glm">reasons, pricier · ~$0.0008+</string>
-    <string name="catalog_kimi">overkill here · ~$0.0023</string>
-    <string name="catalog_deepseek">smart and fast · ~$0.00025</string>
+    <string name="catalog_kimi">overkill here · ~$0.003+</string>
+    <string name="catalog_deepseek">smart and cheapest · ~$0.0001</string>
     <string name="catalog_groq_turbo">fast · $0.04 per hour</string>
     <string name="catalog_groq_large">a little more accurate · $0.11 per hour</string>
     <string name="catalog_groq_llama70">no reasoning, steady</string>

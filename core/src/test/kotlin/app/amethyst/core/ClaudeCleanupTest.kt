@@ -78,12 +78,12 @@ class ClaudeCleanupTest {
 
         val body = body(transport)
         assertEquals("claude-haiku-5-5", body["model"]!!.jsonPrimitive.content)
-        assertEquals(ChatCleanup.systemPrompt(WritingStyle.CASUAL, "du", null, "de"), body["system"]!!.jsonPrimitive.content)
+        assertEquals(ChatCleanup.fixedPrompt(WritingStyle.CASUAL, "de"), body["system"]!!.jsonPrimitive.content)
         val messages = body["messages"]!!.jsonArray.map { it.jsonObject }
         // No system turn among the messages: Anthropic takes it only at the top.
         assertEquals(ChatCleanup.EXAMPLES.size * 2 + 1, messages.size)
         assertEquals(listOf("user", "assistant"), messages.take(2).map { it["role"]!!.jsonPrimitive.content })
-        assertEquals("<dictation>\näh ich komme morgen okay\n</dictation>", messages.last()["content"]!!.jsonPrimitive.content)
+        assertEquals("<app_instruction>\ndu\n</app_instruction>\n\n<dictation>\näh ich komme morgen okay\n</dictation>", messages.last()["content"]!!.jsonPrimitive.content)
         assertEquals("user", messages.last()["role"]!!.jsonPrimitive.content)
     }
 

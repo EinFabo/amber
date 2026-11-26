@@ -41,7 +41,7 @@ class ClaudeCleanup(
     /** The thinking type that turns this model's thinking off ("disabled", "between_tools"); null sends none. */
     private val thinkingOff: String? = null,
     private val clock: () -> Long = System::currentTimeMillis,
-    /** The user's own names and terms, whose spellings the cleanup keeps ([OwnWords.cleanupRule]). */
+    /** The user's own names and terms, whose spellings the cleanup keeps ([OwnWords.fenced]). */
     private val ownWords: List<String> = emptyList(),
 ) : TextCleanup {
 
@@ -100,7 +100,7 @@ class ClaudeCleanup(
         // As long as the dictation and a little more; with thinking left on, room for it too,
         // or a short dictation comes back cut off.
         put("max_tokens", ChatCleanup.replyTokens(text) + if (thinkingOff == null) THINKING_HEADROOM else 0)
-        put("system", ChatCleanup.systemPrompt(style, instruction, generalInstruction, language, ownWords))
+        put("system", ChatCleanup.fixedPrompt(style, language))
         thinkingOff?.let { type -> put("thinking", buildJsonObject { put("type", type) }) }
         put(
             "messages",
@@ -109,7 +109,7 @@ class ClaudeCleanup(
                     add(turn("user", ChatCleanup.fenced(spoken)))
                     add(turn("assistant", tidied))
                 }
-                add(turn("user", ChatCleanup.fenced(text)))
+                add(turn("user", ChatCleanup.lastTurn(text, instruction, generalInstruction, ownWords)))
             },
         )
     }

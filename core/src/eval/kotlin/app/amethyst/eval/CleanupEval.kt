@@ -44,6 +44,7 @@ import java.io.File
  *   --cases FILE       default tools/cleanup-eval/cases.jsonl
  *   --only ID,GROUP    only these case ids or groups
  *   --out FILE         the Markdown report; default cleanup-eval-report.md
+ *   --pause-ms N       wait this long between requests (a service's rate limit: Tinfoil's Gemma answered 429 after ~40 quick ones)
  *   --dry-run          read the cases and print the prompt, send nothing
  */
 fun main(args: Array<String>) {
@@ -53,7 +54,7 @@ fun main(args: Array<String>) {
     println("${cases.size} cases in ${cases.map { it.group }.distinct().size} groups: ${cases.groupingBy { it.group }.eachCount()}")
     if (options.dryRun) {
         val first = cases.first()
-        println("\n--- system prompt for ${first.id} (variant B) ---\n${ChatCleanup.systemPrompt(first.writingStyle, first.instruction, null, first.language)}")
+        println("\n--- system prompt for ${first.id} (variant B) ---\n${ChatCleanup.promptText(first.writingStyle, first.instruction, null, first.language)}")
         println("\n--- ${ChatCleanup.EXAMPLES.size} worked examples follow as turns; nothing was sent ---")
         // The good answers must pass the guard and the checks themselves, or the cases are wrong.
         val wrong = cases.filter { it.accept != null }.mapNotNull { case ->
@@ -74,9 +75,10 @@ fun main(args: Array<String>) {
         for (variant in options.variants) {
             for (case in cases) {
                 repeat(options.repeat) { run ->
+                    if (options.pauseMs > 0 && results.isNotEmpty()) Thread.sleep(options.pauseMs)
                     val result = runBlocking { evaluate(target, variant, case, run + 1) }
                     results += result
-                    println("${target.label} $variant ${case.id}#${run + 1}: ${result.verdict.reason}, checks ${if (result.deliveredChecks.isEmpty()) "ok" else result.deliveredChecks.joinToString()} (${result.latencyMs} ms)")
+                    println("${target.label} $variant ${case.id}#${run + 1}: ${result.verdict.reason}, checks ${if (result.deliveredChecks.isEmpty()) "ok" else result.deliveredChecks.joinToString()} (${result.latencyMs} ms${result.usage?.let { u -> ", ${u.prompt}/${u.cached} cached/${u.completion} tok" + (u.costUsd?.let { c -> ", $" + "%.7f".format(c) } ?: "") } ?: ""})")
                 }
             }
         }
@@ -93,6 +95,7 @@ private class Options(
     val only: Set<String>,
     val out: String,
     val dryRun: Boolean,
+    val pauseMs: Long = 0,
 ) {
     companion object {
         fun parse(args: Array<String>): Options {
@@ -118,6 +121,7 @@ private class Options(
                 only = map["only"]?.split(',')?.map { it.trim() }?.toSet().orEmpty(),
                 out = map["out"] ?: "cleanup-eval-report.md",
                 dryRun = dryRun,
+                pauseMs = map["pause-ms"]?.toLong() ?: 0,
             )
         }
     }
@@ -129,6 +133,8 @@ internal data class Case(
     val group: String,
     val style: String = "AS_SPOKEN",
     val instruction: String? = null,
+    /** The user's own names and terms ([app.amethyst.core.text.OwnWords]). */
+    val own_words: List<String> = emptyList(),
     /** What the engine would have said ("de"); null: as with a "de,en" list, nobody knows. */
     val language: String? = null,
     val input: String,
@@ -171,11 +177,30 @@ private class Target(val provider: String, val model: String, val baseUrl: Strin
     }
 }
 
-/** Keeps the last answer, so the raw reply is in the report even when the guard rejects it. */
+/**
+ * Keeps the last answer, so the raw reply is in the report even when the guard rejects it, and
+ * asks Tinfoil for what the request cost (`X-Tinfoil-Usage-Metrics`); other servers ignore it.
+ */
 private class Recording(private val inner: HttpTransport) : HttpTransport {
     var last: HttpResponse? = null
 
-    override suspend fun execute(request: HttpRequest): HttpResponse = inner.execute(request).also { last = it }
+    override suspend fun execute(request: HttpRequest): HttpResponse =
+        inner.execute(request.copy(headers = request.headers + ("X-Tinfoil-Request-Usage-Metrics" to "true"))).also { last = it }
+}
+
+/** What one request used: tokens from the reply's `usage`, the cost from Tinfoil's header when it sent one. */
+internal class Usage(val prompt: Int, val cached: Int, val completion: Int, val costUsd: Double?) {
+    companion object {
+        fun of(response: HttpResponse): Usage? {
+            val usage = runCatching { Json.parseToJsonElement(response.bodyAsText()).jsonObject["usage"]?.jsonObject }.getOrNull() ?: return null
+            fun int(o: kotlinx.serialization.json.JsonObject?, k: String) = o?.get(k)?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: 0
+            val details = runCatching { usage["prompt_tokens_details"]?.jsonObject }.getOrNull()
+            val cost = response.header("X-Tinfoil-Usage-Metrics")
+                ?.split(',')?.map { it.trim() }?.firstOrNull { it.startsWith("cost_usd=") }
+                ?.removePrefix("cost_usd=")?.toDoubleOrNull()
+            return Usage(int(usage, "prompt_tokens"), int(details, "cached_tokens"), int(usage, "completion_tokens"), cost)
+        }
+    }
 }
 
 private val transport = OkHttpTransport()
@@ -194,6 +219,7 @@ internal class Result(
     val deliveredChecks: List<String>,
     val latencyMs: Long,
     val error: String?,
+    val usage: Usage? = null,
 )
 
 private suspend fun evaluate(target: Target, variant: String, case: Case, run: Int): Result {
@@ -207,6 +233,7 @@ private suspend fun evaluate(target: Target, variant: String, case: Case, run: I
         apiKeyProvider = { target.key },
         templateKwargs = known?.noThinking.orEmpty(),
         extraParams = known?.extraParams.orEmpty(),
+        ownWords = case.own_words,
     )
     val started = System.currentTimeMillis()
     var error: String? = null
@@ -235,6 +262,7 @@ private suspend fun evaluate(target: Target, variant: String, case: Case, run: I
         deliveredChecks = checks(case, delivered),
         latencyMs = latency,
         error = error,
+        usage = recording.last?.let(Usage::of),
     )
 }
 
@@ -330,8 +358,8 @@ private object Report {
         appendLine()
         appendLine("${cases.size} cases. \"Harm\": a reply the guard let through that fails a check (language, a must or must-not word, a question mark). \"False reject\": a reply the guard refused that passes every check.")
         appendLine()
-        appendLine("| Model | Variant | Runs | Passed guard | Harm | False rejects | Raw language kept | Self-corrections resolved | \"Nein\" kept | Median ms |")
-        appendLine("|---|---|---|---|---|---|---|---|---|---|")
+        appendLine("| Model | Variant | Runs | Passed guard | Harm | False rejects | Raw language kept | Self-corrections resolved | \"Nein\" kept | Median ms | Prompt tok (mean) | Cached | Out tok (mean) | Cost/cleanup (mean) | Cost all runs |")
+        appendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|")
         results.groupBy { it.model to it.variant }.forEach { (key, rs) ->
             val passed = rs.filter { it.verdict == CleanupGuard.Verdict.OK }
             val harm = passed.count { it.deliveredChecks.isNotEmpty() }
@@ -340,19 +368,29 @@ private object Report {
             val corrections = rs.filter { it.case.group == "self-correction" }
             val nein = rs.filter { it.case.group == "nein-as-content" }
             val median = rs.map { it.latencyMs }.sorted().let { if (it.isEmpty()) 0 else it[it.size / 2] }
+            val used = rs.mapNotNull { it.usage }
+            val costs = used.mapNotNull { it.costUsd }
+            fun mean(f: (Usage) -> Int) = if (used.isEmpty()) "-" else (used.sumOf(f) / used.size).toString()
+            val cachedShare = if (used.sumOf { it.prompt } == 0) "-" else pct(used.sumOf { it.cached }, used.sumOf { it.prompt })
             appendLine(
                 "| ${key.first} | ${key.second} | ${rs.size} | ${passed.size} | $harm | $falseRejects | ${pct(langKept, rs.size)} | " +
-                    "${pct(corrections.count { it.rawChecks.isEmpty() }, corrections.size)} | ${pct(nein.count { it.rawChecks.isEmpty() }, nein.size)} | $median |",
+                    "${pct(corrections.count { it.rawChecks.isEmpty() }, corrections.size)} | ${pct(nein.count { it.rawChecks.isEmpty() }, nein.size)} | $median | " +
+                    "${mean { it.prompt }} | $cachedShare | ${mean { it.completion }} | " +
+                    "${if (costs.isEmpty()) "-" else "$" + "%.6f".format(costs.average())} | ${if (costs.isEmpty()) "-" else "$" + "%.4f".format(costs.sum())} |",
             )
         }
         appendLine()
         results.groupBy { it.model to it.variant }.forEach { (key, rs) ->
             appendLine("## ${key.first}, variant ${key.second}")
             appendLine()
-            appendLine("| Case | Run | Verdict | Checks on the reply | Checks on what is typed | ms |")
-            appendLine("|---|---|---|---|---|---|")
+            appendLine("| Case | Run | Verdict | Checks on the reply | Checks on what is typed | ms | Tokens in/cached/out | Cost |")
+            appendLine("|---|---|---|---|---|---|---|---|")
             rs.forEach { r ->
-                appendLine("| ${r.case.id} | ${r.run} | ${r.verdict.reason} | ${r.rawChecks.joinToString("; ").ifEmpty { "ok" }} | ${r.deliveredChecks.joinToString("; ").ifEmpty { "ok" }} | ${r.latencyMs} |")
+                val u = r.usage
+                appendLine(
+                    "| ${r.case.id} | ${r.run} | ${r.verdict.reason} | ${r.rawChecks.joinToString("; ").ifEmpty { "ok" }} | ${r.deliveredChecks.joinToString("; ").ifEmpty { "ok" }} | ${r.latencyMs} | " +
+                        "${u?.let { "${it.prompt}/${it.cached}/${it.completion}" } ?: "-"} | ${u?.costUsd?.let { "$" + "%.7f".format(it) } ?: "-"} |",
+                )
             }
             appendLine()
             rs.forEach { r ->

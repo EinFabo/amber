@@ -173,9 +173,10 @@ class EngineFactory(
         val config = settings.engines.firstOrNull { it.id == choice.engineId } ?: return null
         val typed = typedKey?.trim()?.takeIf { it.isNotEmpty() }
         if (!EngineConfigValidator.readyForCleanup(config, typed != null || secrets.has(config.apiKeyAlias))) return null
-        val model = choice.model.trim().takeIf { it.isNotEmpty() } ?: return null
+        val chosen = choice.model.trim().takeIf { it.isNotEmpty() } ?: return null
         if (config.kind != EngineKind.OPENAI_COMPATIBLE) return null
         val baseUrl = config.baseUrl?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+        val model = ServerProviders.forUrl(baseUrl).currentCleanupModel(chosen)
         // Recognition already refuses such an engine; the cleanup must not send its text anyway.
         if (config.requireEnclave && !EnginePresets.isEnclaveHost(baseUrl)) return null
         val channel = SecureChannel(

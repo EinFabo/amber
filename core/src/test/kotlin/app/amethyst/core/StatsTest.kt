@@ -104,7 +104,7 @@ class StatsTest {
     @Test
     fun `the cleanup's prompt is counted from the one sent`() {
         val chars = app.amethyst.core.text.ChatCleanup.promptChars()
-        assertTrue(chars > app.amethyst.core.text.ChatCleanup.systemPrompt(app.amethyst.core.settings.WritingStyle.AS_SPOKEN, null).length)
+        assertTrue(chars > app.amethyst.core.text.ChatCleanup.fixedPrompt(app.amethyst.core.settings.WritingStyle.AS_SPOKEN).length)
         assertEquals(chars / 4, ServerCost.PROMPT_TOKENS)
         assertTrue(ServerCost.PROMPT_TOKENS in 500..1200, "the real prompt, not a guess: ${ServerCost.PROMPT_TOKENS}")
         // Claude Haiku 5.5 with a short dictation: about a hundredth of a cent.

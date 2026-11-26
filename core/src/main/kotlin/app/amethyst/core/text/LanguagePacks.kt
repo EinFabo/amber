@@ -3,7 +3,7 @@ package app.amethyst.core.text
 /**
  * What the cleanup prompt says about one language: its typography, how its speakers take
  * something back, its forms of address, and worked examples in it. The prompt itself stays
- * English and language-neutral ([ChatCleanup.systemPrompt]); only the pack of the language
+ * English and language-neutral ([ChatCleanup.fixedPrompt]); only the pack of the language
  * the dictation is in goes in, so a German dictation is not shown French quotation marks.
  *
  * The cues and examples are speech data, written as people say them - like the filler words,
