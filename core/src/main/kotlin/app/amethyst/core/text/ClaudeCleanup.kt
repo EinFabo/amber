@@ -85,7 +85,7 @@ class ClaudeCleanup(
             else -> return Result.failure(SttFailure(Problem.CleanupCutOff, "stop_reason=${reply.stopReason}"))
         }
         return ChatCleanup.accepted(text, reply.text, style, instruction, generalInstruction, language)
-            .map { Cleaned(it, clock() - startedAt, sent.trust) }
+            .map { Cleaned(OwnWords.spelled(it, ownWords), clock() - startedAt, sent.trust) }
     }
 
     /** The request body: the prompt as `system`, the worked examples as turns, the dictation last. */

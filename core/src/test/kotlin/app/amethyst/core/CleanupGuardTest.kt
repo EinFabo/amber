@@ -103,6 +103,22 @@ class CleanupGuardTest {
         assertEquals(Verdict.OK, verdict("ich komme um drei, nein, um vier", "Ich komme um vier."))
         assertEquals(Verdict.OK, verdict("wir brauchen zwei ich meine drei stühle", "Wir brauchen drei Stühle."))
         assertEquals(Verdict.OK, verdict("das geht nicht, quatsch, das geht doch", "Das geht doch."))
+        // The eval in 18 languages (2026-11-26): both were taken back rightly and thrown away.
+        assertEquals(Verdict.OK, verdict("send it to the whole team actually just to sarah", "Send it just to Sarah."))
+        assertEquals(Verdict.OK, verdict("el pedido llega el martes no perdón el miércoles", "El pedido llega el miércoles."))
+        assertEquals(Verdict.OK, verdict("toplantı salı günü yok hayır çarşamba günü", "Toplantı çarşamba günü."))
+    }
+
+    @Test
+    fun `an interjection without its comma takes back only when the replacement starts like the version before`() {
+        for (text in listOf("send it to the whole team actually just to sarah", "um drei obwohl um vier", "at three actually at four")) {
+            assertTrue(CleanupGuard.hasCorrectionMarker(text), text)
+        }
+        for (text in listOf("Ich komme nicht obwohl ich will", "I actually like it", "we actually went to the beach", "I don't actually have 3 tickets")) {
+            assertFalse(CleanupGuard.hasCorrectionMarker(text), text)
+        }
+        // Still one sentence, so a lost "don't" is caught.
+        assertEquals(Verdict.NEGATION_DROPPED, verdict("I don't actually have 3 tickets", "I actually have 3 tickets."))
     }
 
     @Test

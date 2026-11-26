@@ -13,6 +13,7 @@ import app.amethyst.core.settings.WritingStyle
 import app.amethyst.core.text.ChatCleanup
 import app.amethyst.core.text.CleanupGuard
 import app.amethyst.core.text.LanguageGuess
+import app.amethyst.core.text.OwnWords
 import app.amethyst.core.text.NormalizeOptions
 import app.amethyst.core.text.TranscriptNormalizer
 import kotlinx.coroutines.runBlocking
@@ -235,21 +236,25 @@ private suspend fun evaluate(target: Target, variant: String, case: Case, run: I
         extraParams = known?.extraParams.orEmpty(),
         ownWords = case.own_words,
     )
+    // The language as the app names it to the cleanup (DictationController): what the engine
+    // said, else the words between German and English - not the case's raw field.
+    val language = LanguageGuess.forDictation(case.input, null, case.language)
     val started = System.currentTimeMillis()
     var error: String? = null
     if (variant == "B") {
-        cleanup.clean(case.input, case.writingStyle, case.instruction, language = case.language).onFailure { error = it.message }
+        cleanup.clean(case.input, case.writingStyle, case.instruction, language = language).onFailure { error = it.message }
     } else {
         error = Legacy.send(recording, target, known?.noThinking.orEmpty(), known?.extraParams.orEmpty(), case)
     }
     val latency = System.currentTimeMillis() - started
     val raw = recording.last?.takeIf { it.isSuccessful }?.let { runCatching { ChatCleanup.unwrap(content(it.bodyAsText()) ?: "") }.getOrNull() }
     val verdict = raw?.let {
-        CleanupGuard.verdict(case.input, it, case.writingStyle, !case.instruction.isNullOrBlank(), case.language)
+        CleanupGuard.verdict(case.input, it, case.writingStyle, !case.instruction.isNullOrBlank(), language)
     } ?: CleanupGuard.Verdict.EMPTY
-    val language = LanguageGuess.forDictation(case.input, null, case.language)
-    val text = if (verdict == CleanupGuard.Verdict.OK && raw != null) raw else case.input
-    val delivered = TranscriptNormalizer.normalize(text, NormalizeOptions(), language = language ?: case.lang, keepLineBreaks = text === raw)
+    val cleaned = verdict == CleanupGuard.Verdict.OK && raw != null
+    // As the cleanup hands it on: the own words in their listed spelling ([OwnWords.spelled]).
+    val text = if (cleaned) OwnWords.spelled(raw!!, case.own_words) else case.input
+    val delivered = TranscriptNormalizer.normalize(text, NormalizeOptions(), language = language ?: case.lang, keepLineBreaks = cleaned)
     return Result(
         model = target.label,
         variant = variant,

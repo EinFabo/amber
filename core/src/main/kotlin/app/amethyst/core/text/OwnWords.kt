@@ -138,6 +138,19 @@ object OwnWords {
     const val TAG = "own_words"
 
     /**
+     * [text] with each of the user's [words] in its listed spelling wherever the text has it in
+     * other letter case only - "SayEmber" to "sayEmber", "kubernetes" to "Kubernetes". A cleanup
+     * model told to keep the listed spellings still capitalized a brand (DeepSeek, 2026-11-26);
+     * the letters themselves are the model's to get right, this only puts their case back.
+     * Longer words first, so "Anna Lüdtke" wins over "Anna".
+     */
+    fun spelled(text: String, words: List<String>): String =
+        bounded(words).sortedByDescending { it.length }.fold(text) { acc, word ->
+            Regex("(?<![\\p{L}\\p{N}])" + Regex.escape(word) + "(?![\\p{L}\\p{N}])", RegexOption.IGNORE_CASE)
+                .replace(acc) { if (it.value == word) it.value else word }
+        }
+
+    /**
      * The words as the cleanup's last message carries them, fenced, or null without any. What
      * they are for - their spellings kept where the dictation means them, never put in where it
      * does not - is in the cleanup's fixed prompt ([ChatCleanup.fixedPrompt]), the same for

@@ -127,7 +127,7 @@ class ChatCleanup(
         // connection dropped, the server sent an error event - is half a text.
         reply.cutOff?.let { why -> return Result.failure(SttFailure(Problem.CleanupCutOff, why)) }
         return accepted(text, reply.content ?: "", style, instruction, generalInstruction, language)
-            .map { Cleaned(it, clock() - startedAt, sent.trust) }
+            .map { Cleaned(OwnWords.spelled(it, ownWords), clock() - startedAt, sent.trust) }
     }
 
     companion object {
