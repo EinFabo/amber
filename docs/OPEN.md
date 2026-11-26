@@ -33,16 +33,24 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   cleanup with "model unknown".
 - [x] Eval: tokens, kept tokens and the cost per request and in total; four own-words cases;
   `--pause-ms`. Run: `TINFOIL_API_KEY="$(cat ~/.config/sayember/tinfoil.key)" tools/cleanup-eval/run.sh --models tinfoil:deepseek-v4-1-flash --repeat 1`.
-- [ ] **Tinfoil's rate limit**: Gemma answered 429 after about 40 quick requests, and again with
-  1.5 s pauses while DeepSeek ran beside it on the same key - the limit looks like one per key
-  across models. For the Pro plan with one key this needs Tinfoil's number (or a higher limit),
-  and the app should say when a cleanup was skipped for it rather than type the raw text silently.
+- [ ] **Tinfoil's rate limit**, measured 2026-11-26: about 80 requests a minute per key, across
+  models (Gemma: 429 after 81 requests in 58 s, "Rate limit reached for requests. Retry after 31
+  seconds", fine again 24 s later; DeepSeek alone at one a second, 150 requests: never). One user
+  never gets near it. The Pro plan with one key does: two requests a dictation (recognition and
+  cleanup) leave about 40 dictations a minute for all subscribers together - ask Tinfoil for a
+  higher limit before it starts.
+- DeepSeek's answer times (141 cleanups, one a second, 2026-11-26): median 0.57 s, 95 % within
+  1.3 s, 99 % within 2.5 s, longest 3.7 s, no timeout. The two timeouts seen earlier that day (2
+  of 43) came in a slow spell of Tinfoil's.
+- [ ] Today a cleanup that fails (timeout, 429, a rejected reply) types the dictation as recognized
+  and says nothing; only Diagnostics know. Open: whether and where to show it.
 - [ ] Statistics estimate DeepSeek's cleanup at the full price (`ServerCost` knows no kept
   tokens), about five times too high. Better: the reply's `usage` (prompt, cached, completion).
 - [ ] Seen in the eval, with the old prompt and the new alike: "ohne Überprüfung ... nein,
   obwohl, stopp, mach mit Überprüfungen" stays unresolved; "einkaufsliste tomaten gurken käse
   milch und brot" comes back as one line, not a list; "say ember" with "Sie-Form" became
-  "SayEmber"; once "amber pc läuft auf dem laptop" lost its name ("Der PC läuft ...").
+  "SayEmber"; "amber pc läuft auf dem laptop" lost its name ("Der PC läuft ...") in 2 of about 7
+  runs - likely the misheard-word rule taking "amber" for "ähm, der"; own words keep a name safe.
 - [ ] Idea: Voxtral Small also answers chat requests with audio in them, so one request could
   recognize and tidy. Not cheaper than DeepSeek with a kept beginning, but one round trip less.
 - To try on a phone: the cleanup picker's labels in both languages; Settings, cleanup, "view the
