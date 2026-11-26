@@ -255,9 +255,18 @@ object CleanupGuard {
     /** Whether the speaker corrected themselves somewhere in [text]. */
     fun hasCorrectionMarker(text: String): Boolean = markers(text.lowercase()).any()
 
+    /**
+     * Whisper's spelling of a spoken German "stopp"; in an English text it is the verb ("I can't
+     * stop thinking about it"), and taken for a correction it would let the "can't" go.
+     */
+    private val WHISPERS_STOPP = phrase("stop")
+
     /** Where in [lower] the speaker takes something back. */
     private fun markers(lower: String): Sequence<IntRange> {
-        val phrases = (CORRECTION_PHRASES + UNSPACED_CORRECTIONS).asSequence().flatMap { it.findAll(lower) }.map { it.range }
+        val english = LanguageGuess.fromWords(lower) == "en"
+        val phrases = (CORRECTION_PHRASES + UNSPACED_CORRECTIONS).asSequence()
+            .filterNot { english && it.pattern == WHISPERS_STOPP.pattern }
+            .flatMap { it.findAll(lower) }.map { it.range }
         val interjections = INTERJECTIONS.asSequence().flatMap { it.findAll(lower) }.map { it.range }
             .filter { SET_OFF.containsMatchIn(lower.substring(it.last + 1)) }
         // "Nein, ich habe keine Zeit." answers; "um drei, nein, um vier" and "... Nein, mit ..." correct.

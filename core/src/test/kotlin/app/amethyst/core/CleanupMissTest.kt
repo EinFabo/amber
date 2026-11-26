@@ -23,6 +23,17 @@ class CleanupMissTest {
     }
 
     @Test
+    fun `only a refusal before sending leaves the text unsent`() {
+        assertEquals(false, CleanupMiss.mayHaveSent(Problem.EnclaveNotVerified("Tinfoil", Problem.Payload.TEXT)))
+        assertEquals(false, CleanupMiss.mayHaveSent(Problem.EnclaveKeyMismatch("Tinfoil", Problem.Payload.TEXT)))
+        assertEquals(false, CleanupMiss.mayHaveSent(Problem.UnencryptedRefused))
+        assertEquals(true, CleanupMiss.mayHaveSent(Problem.NoAnswerInTime("Tinfoil")))
+        assertEquals(true, CleanupMiss.mayHaveSent(Problem.CleanupChangedTooMuch("negation dropped")))
+        assertEquals(true, CleanupMiss.mayHaveSent(Problem.NoConnection("Tinfoil")))
+        assertEquals(true, CleanupMiss.mayHaveSent(null))
+    }
+
+    @Test
     fun `a stored name comes back, an unknown one is none`() {
         CleanupMiss.entries.forEach { assertEquals(it, CleanupMiss.named(it.name)) }
         assertNull(CleanupMiss.named("SOMETHING_NEWER"))

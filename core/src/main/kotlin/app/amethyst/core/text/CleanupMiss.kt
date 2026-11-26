@@ -35,6 +35,19 @@ enum class CleanupMiss {
             else -> DID_NOT_RUN
         }
 
+        /**
+         * Whether a cleanup that failed with [problem] may have sent the dictation's text: every
+         * failure but the refusals made before a byte goes out - an enclave that failed its
+         * check, a pinned key that did not match (the pin fails the TLS handshake), plain http.
+         * The text's trust label then counts the cleanup's server, whatever came back.
+         */
+        fun mayHaveSent(problem: Problem?): Boolean = when (problem) {
+            is Problem.EnclaveNotVerified, is Problem.EnclaveKeyMismatch, is Problem.NotToVerifiedEnclave,
+            Problem.EnclaveOtherAddress, Problem.EnclaveCannotBind, Problem.UnencryptedRefused,
+            -> false
+            else -> true
+        }
+
         /** The stored name back, or null for none or one this version does not know. */
         fun named(name: String?): CleanupMiss? = entries.firstOrNull { it.name == name }
     }

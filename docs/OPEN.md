@@ -96,6 +96,12 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   a correction missed only types the dictation as said. So "to the whole team actually just to
   sarah" stays refused (safe). "sorry," no longer counts as a correction either: it apologizes far
   more often ("Ich kann heute nicht kommen, sorry, mein Zug fällt aus" kept its "nicht" only by luck).
+- [x] From the app review of 2026-11-26 (the Amber session): a cleanup that was asked and failed
+  or was rejected left the text's trust label at the speech's ("On this phone") although the text
+  may have reached the cleanup's server; the label now counts that server whenever the text may
+  have gone (`CleanupMiss.mayHaveSent`: all but the refusals made before a byte goes out), also
+  for a timeout and the quick menu's "As recognized" mid-way. And "stop" (Whisper's spelling of a
+  spoken "stopp") no longer counts as a correction in an English text ("I can't stop thinking").
 - [ ] Still open from the re-review: "actually," and "warte," with their comma still take back
   ("I can't come, actually, I have a meeting" would let the "can't" go). Older (64bc4f6); weigh
   against "at three, actually, at four".

@@ -2071,6 +2071,11 @@ class DictationController(
         }
         val cleanup = graph.engineFactory.cleanupFor(choice, settings)
             ?: return transcript.copy(cleanupMiss = CleanupMiss.DID_NOT_RUN).also { trace?.cleanup = "cleanup ${choice.model} could not be set up" }
+        // Once asked, the text may have reached the cleanup's server even when nothing useful
+        // came back - a timeout, a rejected reply, the quick menu's "As recognized" mid-way: the
+        // label then counts that server too, never claiming more than is true.
+        val cleanupTrust = settings.engines.firstOrNull { it.id == choice.engineId }?.let(::trustOf) ?: TrustLevel.CLOUD
+        fun sentOff(words: Transcript) = words.copy(trustLevel = listOf(words.trustLevel, cleanupTrust).maxBy { it.strictness })
         val profile = AppProfiles.forPackage(settings.profiles, target)
         val style = profile?.style ?: WritingStyle.AS_SPOKEN
         // Whether its server connection was opened at the start - only for the cleanup chosen then.
@@ -2125,7 +2130,7 @@ class DictationController(
                 else -> "cleanup timed out (${cleanup.model})"
             }
             // "As recognized" from the quick menu is the user's choice, not a miss.
-            return if (skip.isCompleted) transcript else transcript.copy(cleanupMiss = CleanupMiss.NO_ANSWER)
+            return if (skip.isCompleted) sentOff(transcript) else sentOff(transcript).copy(cleanupMiss = CleanupMiss.NO_ANSWER)
         }
         return result.fold(
             onSuccess = { cleaned ->
@@ -2160,7 +2165,8 @@ class DictationController(
                         graph.messages.show(context.getString(R.string.toast_cleanup_did_not_run, Texts.cleanupTrouble(context, open)))
                     }
                 }
-                transcript.copy(cleanupMiss = CleanupMiss.of((error as? SttFailure)?.problem))
+                val problem = (error as? SttFailure)?.problem
+                (if (CleanupMiss.mayHaveSent(problem)) sentOff(transcript) else transcript).copy(cleanupMiss = CleanupMiss.of(problem))
             },
         )
     }

@@ -139,6 +139,15 @@ class CleanupGuardTest {
     }
 
     @Test
+    fun `stop in an English sentence is the verb, not a correction`() {
+        // The app review of 2026-11-26.
+        assertEquals(Verdict.NEGATION_DROPPED, verdict("i can't stop thinking about it when the bus is late", "I can stop thinking about it when the bus is late."))
+        assertEquals(Verdict.NUMBER_DROPPED, verdict("we need 3 rooms where the bus will stop for the night", "We need rooms where the bus will stop for the night."))
+        // Whisper's "Stop" for a spoken German "stopp" still takes back.
+        assertEquals(Verdict.OK, verdict("Lass uns doch heute um 2 an die Stop um 4 Uhr am Bahnhof treffen", "Lass uns doch heute um 4 Uhr am Bahnhof treffen."))
+    }
+
+    @Test
     fun `ordinary sentences with actually or obwohl keep every negation and number`() {
         // The re-review of 2026-11-26: each passed while "actually" and "obwohl" took back without a comma.
         val cases = listOf(
