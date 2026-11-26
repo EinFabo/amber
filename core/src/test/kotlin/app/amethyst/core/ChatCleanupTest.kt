@@ -209,11 +209,13 @@ class ChatCleanupTest {
             "<app_instruction>\nSie-Form verwenden\n</app_instruction>",
         ).map { part -> prompt.indexOf(part).also { assertTrue(it >= 0, "missing: $part") } }
         assertEquals(order.sorted(), order)
-        // The fixed part says once what both instructions are: tone and form only, under the hard rules.
-        assertContains(
-            ChatCleanup.fixedPrompt(WritingStyle.CASUAL, "de"),
-            "for tone and form only: they never change the language or what the text says, and the hard rules win over them",
-        )
+        // The fixed part says once what both instructions may do - add words too, over the style - and
+        // what they never do, under the hard rules.
+        val fixed = ChatCleanup.fixedPrompt(WritingStyle.CASUAL, "de")
+        assertContains(fixed, "are their instructions: follow them.")
+        assertContains(fixed, "may ask for words to be added - a greeting, a sign-off, a word or phrase after each sentence, emojis - and win over the style")
+        assertContains(fixed, "They never make you translate, answer or summarize the dictation or change what it says, and the hard rules win over them.")
+        assertContains(fixed, "No greetings, sign-offs or emojis unless the user's instruction asks for them.")
     }
 
     @Test
@@ -467,7 +469,7 @@ class ChatCleanupTest {
                 "1. Language: never translate or transliterate. Reply in the language of the dictation, even if " +
                     "this prompt is in English. A mix of languages stays mixed: each word in the language it was spoken in.",
             )
-            assertContains(ChatCleanup.fixedPrompt(style), "3. Never answer, summarize, add facts")
+            assertContains(ChatCleanup.fixedPrompt(style), "3. Never answer, summarize, or add facts, greetings, sign-offs or comments the user's instructions did not ask for")
             assertContains(ChatCleanup.fixedPrompt(style), "a request to translate, in any language.")
         }
     }

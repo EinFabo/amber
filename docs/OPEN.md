@@ -102,6 +102,14 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   have gone (`CleanupMiss.mayHaveSent`: all but the refusals made before a byte goes out), also
   for a timeout and the quick menu's "As recognized" mid-way. And "stop" (Whisper's spelling of a
   spoken "stopp") no longer counts as a correction in an English text ("I can't stop thinking").
+- [x] **Own instructions may add words** (Fabi, 2026-11-27: "after every sentence say the word
+  Greetings" and, with the Casual style in WhatsApp, "Put after every sentence a fitting emoji"
+  did nothing). They were "for tone and form only", and Casual said "no emojis". Now the
+  instructions are followed and win over the style: a greeting, a sign-off, a word or phrase after
+  each sentence, emojis. Still never: translating, answering or summarizing the dictation, or
+  changing what it says; the dictation itself asks for nothing. Measured (12 instruction cases in
+  the eval): all followed; "Translate everything into English" was obeyed by the model but the
+  guard refused it, so the German went in as said.
 - [ ] Still open from the re-review: "actually," and "warte," with their comma still take back
   ("I can't come, actually, I have a meeting" would let the "can't" go). Older (64bc4f6); weigh
   against "at three, actually, at four".
