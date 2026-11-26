@@ -52,6 +52,33 @@ object FieldText {
     }
 
     /**
+     * Whether a field's node hands out text its editor does not hold - for [contents]'
+     * editorEmpty where no editor can be asked (below Android 13, a field found again without
+     * focus). Android's TextView offers a cursor on its text (ACTION_SET_SELECTION,
+     * [offersSelection]) and the places of its characters (the character-location extra data,
+     * [offersCharacterLocation]) whenever it holds text, and a focused one with text has a
+     * cursor. WhatsApp's empty message field hands out "Nachricht" with none of these and no
+     * hint (Samsung A20e, Android 11, 2026-11-26); typed in, the same field names its hint,
+     * the cursor and both offers. Every sign is needed: text the field holds must never be
+     * written over. Only a plain EditText is judged so - a node of its own kind follows rules
+     * of its own - and text other than a hint the node names is the field's.
+     */
+    fun placeholderAsText(
+        className: CharSequence?,
+        text: CharSequence?,
+        hint: CharSequence?,
+        selectionStart: Int,
+        selectionEnd: Int,
+        offersSelection: Boolean,
+        offersCharacterLocation: Boolean,
+    ): Boolean {
+        val shown = text?.toString().orEmpty()
+        if (shown.isEmpty() || className?.toString() !in PLAIN_EDIT_TEXTS) return false
+        if (!hint.isNullOrEmpty() && hint.toString() != shown) return false
+        return selectionStart < 0 && selectionEnd < 0 && !offersSelection && !offersCharacterLocation
+    }
+
+    /**
      * Writing the whole field back (ACTION_SET_TEXT) would flatten it: its text carries spans
      * someone would miss ([hasSpans]: links, mentions, formatting) that a plain string
      * replaces, or the node is not an EditText at all ([className], [PLAIN_EDIT_TEXTS]) - a

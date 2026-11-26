@@ -456,10 +456,14 @@ class TextInserter(
          * An empty field reports null text, which must read as "" and not as unreadable -
          * otherwise dictation would never work into an empty field. And a field showing its
          * placeholder reports that placeholder as its text, which must not be spliced onto -
-         * whether it says so or only hands out its hint ([FieldText.contents]).
+         * whether it says so or only hands out its hint ([FieldText.contents]). Where no
+         * editor can be asked, what the node offers tells ([placeholderAsText]).
          */
         private fun currentText(selectionStart: Int, selectionEnd: Int, editorEmpty: Boolean? = null): String =
-            FieldText.contents(node.text, node.hintText, node.isShowingHintText, selectionStart, selectionEnd, editorEmpty)
+            FieldText.contents(
+                node.text, node.hintText, node.isShowingHintText, selectionStart, selectionEnd,
+                editorEmpty ?: placeholderAsText(node).takeIf { it },
+            )
 
         /** What the editor holds before the cursor, read now: never a placeholder ([EditableTarget.editorHead]). */
         override fun editorHead(): String? = editorWindow()?.head
@@ -564,6 +568,17 @@ class TextInserter(
             BulletSpan::class.java,
             ImageSpan::class.java,
         )
+
+        /**
+         * Whether [node] hands out a placeholder as its text, told by what it offers on that
+         * text ([FieldText.placeholderAsText]) - for where no editor can be asked.
+         */
+        fun placeholderAsText(node: AccessibilityNodeInfo): Boolean =
+            FieldText.placeholderAsText(
+                node.className, node.text, node.hintText, node.textSelectionStart, node.textSelectionEnd,
+                offersSelection = node.actionList.any { it.id == AccessibilityNodeInfo.ACTION_SET_SELECTION },
+                offersCharacterLocation = AccessibilityNodeInfo.EXTRA_DATA_TEXT_CHARACTER_LOCATION_KEY in node.availableExtraData,
+            )
 
         /**
          * Up to [before] characters before the cursor, the selection and up to [after] behind it,

@@ -754,6 +754,18 @@ a tool, a bubble, text into other apps). Biggest first:
 
 SM-A202F, Android 11 (API 30), 2.8 GB RAM, Cortex-A53 (no dot product), 720x1560 at 320 dpi,
 Samsung keyboard, German. Test build from amber (after rc4, with the tone on the media stream).
+- [x] **"Nachricht" in front of a dictation into WhatsApp below Android 13** - seen 2026-11-26
+      with 0.36.1-debug (the adb insertion hook into an empty chat field: "Nachricht Hallo
+      Anna, wie geht es dir?" by SET_TEXT). 0.36.1's fix asks the editor behind the input
+      connection, which an accessibility service has only from Android 13. The node of the
+      empty field: text "Nachricht", no hint, not showing a hint, cursor -1..-1, and neither
+      ACTION_SET_SELECTION nor the character-location extra data; typed in, the same field
+      names its hint, has its cursor (9..9) and offers both, as every TextView with text does.
+      Fixed: `FieldText.placeholderAsText` takes such a plain EditText for a placeholder where no
+      editor can be asked (insertion, Undo last, the text commands); every sign is needed, so
+      text a field holds is never written over. Read with a UiAutomation probe run by
+      `app_process` with FLAG_DONT_SUPPRESS_ACCESSIBILITY_SERVICES (the service stays bound,
+      unlike `uiautomator dump`). Telegram on the A20e not tried yet.
 - [ ] **Quick setup sends the voice to Google here.** No local model fits (Whisper needs the
       dot product, Parakeet is held back below 6 GB), so `EngineAdvice` recommends Android's
       recognition - which on Android 11 is not on the phone. The welcome step says "your voice

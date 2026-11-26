@@ -43,6 +43,54 @@ class FieldTextTest {
     }
 
     @Test
+    fun `a plain EditText that hands out text but offers no cursor on it holds nothing`() {
+        // WhatsApp's empty message field below Android 13, where no editor can be asked
+        // (Samsung A20e, Android 11, 2026-11-26): "Nachricht", no hint, no cursor, and none of
+        // what a TextView with text of its own offers.
+        assertTrue(
+            FieldText.placeholderAsText(
+                FieldText.EDIT_TEXT, "Nachricht", null, selectionStart = -1, selectionEnd = -1,
+                offersSelection = false, offersCharacterLocation = false,
+            ),
+        )
+        assertTrue(
+            FieldText.placeholderAsText(
+                FieldText.EDIT_TEXT, "Message", "Message", selectionStart = -1, selectionEnd = -1,
+                offersSelection = false, offersCharacterLocation = false,
+            ),
+        )
+    }
+
+    @Test
+    fun `text the field really holds is never taken for a placeholder`() {
+        // The same field with "Nachricht" typed into it: the hint named, the cursor behind it,
+        // and the cursor and the characters' places offered.
+        assertFalse(
+            FieldText.placeholderAsText(
+                FieldText.EDIT_TEXT, "Nachricht", "Nachricht", selectionStart = 9, selectionEnd = 9,
+                offersSelection = true, offersCharacterLocation = true,
+            ),
+        )
+        // Any one sign of text of its own is enough.
+        assertFalse(FieldText.placeholderAsText(FieldText.EDIT_TEXT, "Hallo", null, -1, -1, offersSelection = true, offersCharacterLocation = false))
+        assertFalse(FieldText.placeholderAsText(FieldText.EDIT_TEXT, "Hallo", null, -1, -1, offersSelection = false, offersCharacterLocation = true))
+        assertFalse(FieldText.placeholderAsText(FieldText.EDIT_TEXT, "Hallo", null, 0, 0, offersSelection = false, offersCharacterLocation = false))
+        // A hint of its own other than the text: the text is the field's.
+        assertFalse(FieldText.placeholderAsText(FieldText.EDIT_TEXT, "Hallo", "Message", -1, -1, offersSelection = false, offersCharacterLocation = false))
+        // Only a plain EditText is judged by what a TextView offers; others build their nodes themselves.
+        assertFalse(FieldText.placeholderAsText("android.view.View", "Hallo", null, -1, -1, offersSelection = false, offersCharacterLocation = false))
+        assertFalse(FieldText.placeholderAsText(null, "Hallo", null, -1, -1, offersSelection = false, offersCharacterLocation = false))
+        assertFalse(FieldText.placeholderAsText(FieldText.EDIT_TEXT, "", null, -1, -1, offersSelection = false, offersCharacterLocation = false))
+        assertFalse(FieldText.placeholderAsText(FieldText.EDIT_TEXT, null, null, -1, -1, offersSelection = false, offersCharacterLocation = false))
+    }
+
+    @Test
+    fun `a field taken for a placeholder reads as empty`() {
+        val placeholder = FieldText.placeholderAsText(FieldText.EDIT_TEXT, "Nachricht", null, -1, -1, offersSelection = false, offersCharacterLocation = false)
+        assertEquals("", FieldText.contents("Nachricht", null, showingHint = false, selectionStart = -1, selectionEnd = -1, editorEmpty = placeholder.takeIf { it }))
+    }
+
+    @Test
     fun `other text stays, and no text reads as empty`() {
         assertEquals("Hallo", FieldText.contents("Hallo", "Message", showingHint = false, selectionStart = 0, selectionEnd = 0))
         assertEquals("", FieldText.contents(null, "Message", showingHint = false, selectionStart = 0, selectionEnd = 0))
