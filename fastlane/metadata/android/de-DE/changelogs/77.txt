@@ -1,0 +1,5 @@
+- Die Bereinigung kostet nur noch einen Bruchteil: Tinfoil merkt sich den für alle gleichen Anfang
+- Deine eigenen Wörter behalten ihre Schreibweise, etwa „sayEmber“ oder „iPhone“
+- Deine eigene Anweisung darf jetzt Wörter ergänzen, etwa ein Emoji nach jedem Satz oder eine Unterschrift
+- Hängt Tinfoil, geht nach 4 s ein zweiter Versuch raus; der Verlauf sagt, wenn ein Text unverändert kam
+- Im leeren WhatsApp-Feld steht unter Android 12 und älter kein „Nachricht“ mehr vor deinen Wörtern
