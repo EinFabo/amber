@@ -8,6 +8,7 @@
 <link rel="canonical" href="https://sayember.com/de/">
 <link rel="alternate" hreflang="de" href="https://sayember.com/de/">
 <link rel="alternate" hreflang="en" href="https://sayember.com/">
+<link rel="alternate" hreflang="x-default" href="https://sayember.com/">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -16,53 +17,144 @@
 <script src="/demo.js" defer></script>
 </head>
 <body>
-<div class="page">
 <header class="masthead">
+<div class="wrap">
 <a class="wordmark" href="/de/" aria-label="sayEmber, Startseite">say<span>Ember</span></a>
-<nav><a href="/" hreflang="en" lang="en">English</a></nav>
+<nav aria-label="sayEmber, Startseite">
+<a href="/de/#how">So geht's</a>
+<a href="/de/#privacy">Datenschutz</a>
+<a href="/de/#faq">Fragen</a>
+</nav>
+<a class="button small" href="https://github.com/EinFabo/amber/releases/latest">Herunterladen</a>
+</div>
 </header>
 <main>
 <section class="hero">
-  <h1>Bubble tippen, sprechen, fertig.</h1>
-  <p class="lede">sayEmber schreibt, was du sagst, in das Textfeld, in dem du gerade bist, in fast jeder App auf deinem Android-Handy. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst.</p>
-  <figure class="demo" aria-label="Ein Textfeld mit der orangen Bubble von sayEmber daneben; nach einem Tipp auf die Bubble steht der gesprochene Satz im Feld.">
-    <div class="field" aria-hidden="true" data-placeholder="Nachricht" data-text="Bin zehn Minuten später da, halt mir einen Platz am Fenster frei."></div>
-    <button class="bubble" type="button" aria-label="Diktat nochmal zeigen"><canvas aria-hidden="true"></canvas></button>
-  </figure>
-  <p class="demo-note">Die Bubble erscheint, wenn du in ein Textfeld tippst. Tippe zum Starten auf sie und noch einmal, wenn du fertig bist.</p>
+  <div class="wrap">
+    <div class="hero-text">
+    <h1>Bubble tippen, sprechen, fertig.</h1>
+    <p class="lede">sayEmber schreibt, was du sagst, in das Textfeld, in dem du gerade bist, in fast jeder App auf deinem Android-Handy. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Für Android herunterladen</a>
+      <span class="button quiet" aria-disabled="true">Bald bei Google Play</span>
+    </div>
+    <p class="fine">Kostenlos, ohne Konto, ohne Werbung. Ab Android 9.</p>
+    </div>
+    <div class="hero-visual">
+    <div class="stage">
+      <figure class="phone demo" aria-label="Ein Chat auf einem Handy. Die Bubble von sayEmber sitzt über der Tastatur; nach einem Tipp auf sie steht der gesprochene Satz im Textfeld.">
+        <div class="screen" aria-hidden="true">
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="chat-head"><span class="avatar">A</span><b>Anna</b></div>
+          <div class="chat">
+            <p class="msg">Karten sind gebucht, Reihe 7.</p>
+            <p class="msg mine">Super, wir sehen uns im Kino!</p>
+            <p class="msg">Bist du schon unterwegs? Der Film fängt um acht an.</p>
+          </div>
+          <div class="compose">
+            <div class="field" data-placeholder="Nachricht" data-text="Bin zehn Minuten später da, halt mir einen Platz am Gang frei und hol das große Popcorn."></div>
+            <span class="send"><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></span>
+          </div>
+          <div class="keyboard">
+            <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="keys"><i class="wide"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="wide"></i></div>
+            <div class="keys"><i class="wide"></i><i class="space"></i><i class="wide"></i></div>
+          </div>
+        </div>
+        <button class="bubble" type="button" aria-label="Diktat nochmal zeigen"><canvas aria-hidden="true"></canvas></button>
+      </figure>
+    </div>
+    <p class="stage-note">Tippe auf die Bubble, um es nochmal zu sehen.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <h2>Diktieren, wo du sowieso schreibst</h2>
+    <p class="intro">Keine Tastatur zum Wechseln, keine App zum Kopieren. sayEmber fügt die Wörter direkt ins Feld ein.</p>
+    <ol class="steps">
+      <li><h3>Tippe in ein Textfeld</h3><p>In einem Chat, einer E-Mail, einer Notiz oder einer Suche. Die orange Bubble erscheint daneben.</p></li>
+      <li><h3>Tippe auf die Bubble und sprich</h3><p>So lange du willst, bis zu fünf Minuten. Die Bubble zeigt, dass sie dich hört.</p></li>
+      <li><h3>Tippe noch einmal</h3><p>Deine Wörter stehen am Cursor. Passwortfelder lässt sayEmber in Ruhe.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="privacy">
+  <div class="wrap split">
+    <div>
+      <h2>Du siehst, wohin deine Stimme ging</h2>
+      <p>Standardmäßig bleibt deine Stimme auf dem Handy. Ein Server bekommt sie nur, wenn du einen wählst, und jedes Diktat zeigt, wo es erkannt wurde.</p>
+      <p>sayEmber schickt deine Stimme nie an einen Ort, der weniger privat ist als der, den du gewählt hast. Es hat kein Konto, keine Werbung und keine Analyse, und sein Entwickler betreibt keinen Server, mit dem es spricht.</p>
+      <p><a href="/de/datenschutz/">Datenschutzerklärung lesen</a></p>
+    </div>
+    <ul class="routes">
+      <li class="on-phone"><b>Auf dem Handy</b><span>Ein Modell, das du in der App herunterlädst. Nichts verlässt das Handy, und es geht ohne Internet.</span></li>
+      <li class="android"><b>Spracherkennung von Android</b><span>Kein Download. Wo das Handy Sprache nicht selbst erkennt, kann es deine Stimme an seinen Hersteller senden, und sayEmber sagt dir das.</span></li>
+      <li class="enclave"><b>Enklave</b><span>Ein geschützter Server. sayEmber prüft zuerst seinen Hardware-Nachweis und sendet nichts, wenn die Prüfung scheitert.</span></li>
+      <li class="cloud"><b>Cloud</b><span>Ein Dienst oder dein eigener Server, mit deinem eigenen API-Schlüssel.</span></li>
+    </ul>
+  </div>
 </section>
 
 <section class="section">
-  <h2>Du siehst, wohin deine Stimme ging</h2>
-  <p>Jedes Diktat trägt eines von vier Zeichen, damit du immer weißt, wer dich gehört hat.</p>
-  <ul class="routes">
-    <li class="phone"><b>Auf dem Handy</b><span>Ein Modell, das du in der App herunterlädst. Nichts verlässt das Handy.</span></li>
-    <li class="android"><b>Spracherkennung von Android</b><span>Kein Download. Wo das Handy Sprache nicht selbst erkennt, kann es deine Stimme an seinen Hersteller senden, und sayEmber sagt dir das.</span></li>
-    <li class="enclave"><b>Enklave</b><span>Ein geschützter Server. sayEmber prüft zuerst seinen Hardware-Nachweis und sendet nichts, wenn die Prüfung scheitert.</span></li>
-    <li class="cloud"><b>Cloud</b><span>Ein Dienst oder dein eigener Server, mit deinem eigenen API-Schlüssel.</span></li>
-  </ul>
+  <div class="wrap">
+    <h2>Gemacht, um den ganzen Tag zu schreiben</h2>
+    <div class="facts">
+      <div><h3>Lange Diktate</h3><p>Bis zu fünf Minuten am Stück, in Teilen erkannt, während du noch sprichst.</p></div>
+      <div><h3>Sauberer Text, wenn du willst</h3><p>Eine Bereinigung nach Wunsch setzt Satzzeichen und streicht Füllwörter, mit deinem eigenen API-Schlüssel oder deinem eigenen Server.</p></div>
+      <div><h3>Ein Stil pro App</h3><p>Locker im Chat, förmlich in der E-Mail. Jede App kann ihren eigenen Stil und ihre eigene Spracherkennung haben.</p></div>
+      <div><h3>Deine eigenen Wörter</h3><p>Namen und Begriffe, die du einträgst, behalten ihre Schreibweise, etwa „sayEmber“ oder „iPhone“.</p></div>
+      <div><h3>Schnellmenü</h3><p>Halte die Bubble gedrückt für Nochmal einfügen, Kopieren, Nochmal versuchen oder Abbrechen.</p></div>
+      <div><h3>Verlauf auf dem Handy</h3><p>Deine letzten Diktate bleiben standardmäßig 24 Stunden verschlüsselt gespeichert. Der Sicherheitsmodus behält nichts.</p></div>
+    </div>
+  </div>
 </section>
 
-<section class="section">
-  <h2>Kein Konto, keine Werbung</h2>
-  <p>sayEmber hat kein Konto, keine Werbung und keine Analyse, und sein Entwickler betreibt keinen Server, mit dem es spricht. Es braucht das Mikrofon, nur während du diktierst, und seine Bedienungshilfe, um das Textfeld zu finden und deine Wörter einzufügen. Passwortfelder liest es nie.</p>
-  <p>Eine Bereinigung nach Wunsch setzt Satzzeichen und streicht Füllwörter, mit einem Stil pro App. Sie nutzt deinen eigenen API-Schlüssel oder deinen eigenen Server.</p>
+<section class="section" id="faq">
+  <div class="wrap split">
+    <h2>Fragen</h2>
+    <div class="faq">
+      <details><summary>Kostet sayEmber etwas?</summary><p>Nein, ohne Werbung und ohne Konto. Ein Modell auf dem Handy kostet nichts. Wählst du einen Dienst wie OpenAI oder Groq für die Spracherkennung oder die Bereinigung, rechnet dieser Dienst über deinen eigenen API-Schlüssel ab, was du nutzt.</p></details>
+      <details><summary>Geht es ohne Internet?</summary><p>Ja, mit einem Modell auf dem Handy. Ist es heruntergeladen, diktierst du offline.</p></details>
+      <details><summary>Warum braucht sayEmber die Bedienungshilfe?</summary><p>Um das Textfeld zu finden, die Bubble daneben zu zeigen und deine Wörter einzufügen. Den Text im Feld liest es nur beim Einfügen, Passwortfelder nie, und nichts davon verlässt das Handy.</p></details>
+      <details><summary>Auf welchen Handys läuft es?</summary><p>Ab Android 9 auf einem 64-Bit-ARM-Handy. Ist ein Handy zu langsam für ein Modell, schlägt sayEmber die Spracherkennung von Android vor.</p></details>
+      <details><summary>Wird mein Text gespeichert?</summary><p>Nur auf dem Handy: Der Verlauf behält deine letzten Diktate verschlüsselt 24 Stunden, wenn du es nicht änderst, und du kannst ihn abschalten. Die Statistik zählt Wörter und Apps, nie deinen Text oder deine Aufnahme.</p></details>
+    </div>
+  </div>
 </section>
 
-<section class="section">
-  <h2>sayEmber holen</h2>
-  <p>Bald bei Google Play. Bis dahin gibt es die neueste Version auf GitHub. sayEmber braucht Android 9 oder neuer auf einem 64-Bit-ARM-Handy und spricht Deutsch und Englisch.</p>
-  <div class="get">
-    <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Von GitHub herunterladen</a>
+<section class="section closing">
+  <div class="wrap">
+    <h2>Probier es bei deiner nächsten Nachricht</h2>
+    <div class="actions">
+      <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Für Android herunterladen</a>
+    </div>
+    <p class="fine">Bald bei Google Play.</p>
   </div>
 </section>
 </main>
 <footer class="footer">
-<a href="/de/datenschutz/">Datenschutz</a>
-<a href="/impressum/">Impressum</a>
-<a href="mailto:support@sayember.com">support@sayember.com</a>
-<a href="https://github.com/EinFabo/amber">Quellcode</a>
-</footer>
+<div class="wrap">
+<div class="footer-grid">
+<div><a class="wordmark" href="/de/">say<span>Ember</span></a><p class="about">Sprache zu Text für Android. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst.</p></div>
+<div><h4>App</h4><ul>
+<li><a href="https://github.com/EinFabo/amber/releases/latest">Herunterladen</a></li>
+<li><a href="https://github.com/EinFabo/amber/releases">Neuigkeiten</a></li>
+<li><a href="https://github.com/EinFabo/amber">Quellcode</a></li>
+</ul></div>
+<div><h4>Rechtliches</h4><ul>
+<li><a href="/de/datenschutz/">Datenschutz</a></li>
+<li><a href="/impressum/">Impressum</a></li>
+</ul></div>
+<div><h4>Kontakt</h4><ul>
+<li><a href="mailto:support@sayember.com">support@sayember.com</a></li>
+</ul></div>
 </div>
+<div class="footer-base"><span>© 2026 Fabian Raasch</span><span class="language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg><span class="sr">Sprache:</span><a href="/?lang=en" hreflang="en" lang="en">English</a><a href="/de/" hreflang="de" lang="de" aria-current="true">Deutsch</a></span></div>
+</div>
+</footer>
 </body>
 </html>

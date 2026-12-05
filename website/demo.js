@@ -23,17 +23,21 @@
 
   var LISTEN_MS = 2600, WORK_MS = 1100, DONE_MS = 900;
 
-  // The bubble view is SIZE square; the canvas reaches HEADROOM above it for the sparks.
-  var SIZE = 80, HEAD = SIZE * HEADROOM;
+  // The bubble view is SIZE square (the button's width in CSS); the canvas reaches HEADROOM
+  // above it for the sparks.
+  var SIZE = button.offsetWidth || 80, HEAD = SIZE * HEADROOM;
   var cx = SIZE / 2, cy = HEAD + SIZE / 2, r = SIZE / 2 * DISC, fuseWidth = SIZE * 0.034;
 
-  var visual = "idle", enteredAt = 0, level = 0, levelAt = 0, sparks = [], pending = 0, lastFrame = 0;
+  var visual = "idle", enteredAt = 0, level = 0, sparks = [], pending = 0, lastFrame = 0;
   var timers = [], frame = null;
 
   function setup() {
     var dpr = window.devicePixelRatio || 1;
     canvas.width = SIZE * dpr;
     canvas.height = (SIZE + HEAD) * dpr;
+    canvas.style.width = SIZE + "px";
+    canvas.style.height = SIZE + HEAD + "px";
+    canvas.style.top = -HEAD + "px";
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 

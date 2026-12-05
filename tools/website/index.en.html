@@ -4,38 +4,111 @@ other: /de/
 title: sayEmber: voice dictation for Android
 description: Tap the bubble, speak, and the text is in, in almost any app. Your voice stays on the phone unless you choose a server.
 script: /demo.js
+redirect: de
 ---
 <section class="hero">
-  <h1>Tap the bubble, speak, the text is in.</h1>
-  <p class="lede">sayEmber writes what you say into the text field you are in, in almost any app on your Android phone. Your voice stays on the phone unless you choose a server.</p>
-  <figure class="demo" aria-label="A text field with sayEmber's amber bubble beside it; after a tap on the bubble the spoken sentence appears in the field.">
-    <div class="field" aria-hidden="true" data-placeholder="Message" data-text="Running ten minutes late, save me a seat by the window."></div>
-    <button class="bubble" type="button" aria-label="Show the dictation again"><canvas aria-hidden="true"></canvas></button>
-  </figure>
-  <p class="demo-note">The bubble appears when you tap into a text field. Tap it to start, tap it again when you are done.</p>
+  <div class="wrap">
+    <div class="hero-text">
+    <h1>Tap the bubble, speak, the text is in.</h1>
+    <p class="lede">sayEmber writes what you say into the text field you are in, in almost any app on your Android phone. Your voice stays on the phone unless you choose a server.</p>
+    <div class="actions">
+      <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Download for Android</a>
+      <span class="button quiet" aria-disabled="true">Soon on Google Play</span>
+    </div>
+    <p class="fine">Free, no account, no ads. Android 9 or newer.</p>
+    </div>
+    <div class="hero-visual">
+    <div class="stage">
+      <figure class="phone demo" aria-label="A chat on a phone. sayEmber's bubble sits above the keyboard; after a tap on it the spoken sentence appears in the text field.">
+        <div class="screen" aria-hidden="true">
+          <div class="status"><span>9:41</span><span>5G</span></div>
+          <div class="chat-head"><span class="avatar">A</span><b>Anna</b></div>
+          <div class="chat">
+            <p class="msg">Tickets are booked, row 7.</p>
+            <p class="msg mine">Perfect, see you at the cinema!</p>
+            <p class="msg">Are you on your way? The film starts at eight.</p>
+          </div>
+          <div class="compose">
+            <div class="field" data-placeholder="Message" data-text="Running ten minutes late, save me a seat by the aisle and get the big popcorn."></div>
+            <span class="send"><svg viewBox="0 0 24 24"><path d="M3.4 20.4 21 12 3.4 3.6 3.4 10.2 15 12 3.4 13.8z"/></svg></span>
+          </div>
+          <div class="keyboard">
+            <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="keys"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="keys"><i class="wide"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="wide"></i></div>
+            <div class="keys"><i class="wide"></i><i class="space"></i><i class="wide"></i></div>
+          </div>
+        </div>
+        <button class="bubble" type="button" aria-label="Show the dictation again"><canvas aria-hidden="true"></canvas></button>
+      </figure>
+    </div>
+    <p class="stage-note">Tap the bubble to see it again.</p>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="how">
+  <div class="wrap">
+    <h2>Dictation where you are already typing</h2>
+    <p class="intro">No keyboard to switch to, no app to copy from. sayEmber puts the words straight into the field.</p>
+    <ol class="steps">
+      <li><h3>Tap into a text field</h3><p>In a chat, an e-mail, a note or a search. The amber bubble appears beside it.</p></li>
+      <li><h3>Tap the bubble and speak</h3><p>Talk as long as you like, up to five minutes. The bubble shows that it hears you.</p></li>
+      <li><h3>Tap it again</h3><p>Your words land at the cursor. Password fields are left alone.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section" id="privacy">
+  <div class="wrap split">
+    <div>
+      <h2>You see where your voice went</h2>
+      <p>By default your voice stays on the phone. A server only gets it when you choose one, and every dictation is labelled with where it was recognized.</p>
+      <p>sayEmber never sends your voice somewhere less private than you chose. It has no account, no advertising and no analytics, and its developer runs no server it talks to.</p>
+      <p><a href="/privacy/">Read the privacy policy</a></p>
+    </div>
+    <ul class="routes">
+      <li class="on-phone"><b>On this phone</b><span>A speech model you download in the app. Nothing leaves the phone, and it works without internet.</span></li>
+      <li class="android"><b>Android's speech recognition</b><span>No download. Where the phone cannot recognize speech itself, it may send your voice to its maker, and sayEmber says so.</span></li>
+      <li class="enclave"><b>Enclave</b><span>A protected server. sayEmber checks its hardware proof first and sends nothing if the check fails.</span></li>
+      <li class="cloud"><b>Cloud</b><span>A service or a server of your own, with your own API key.</span></li>
+    </ul>
+  </div>
 </section>
 
 <section class="section">
-  <h2>You see where your voice went</h2>
-  <p>Every dictation carries one of four labels, so you always know who heard you.</p>
-  <ul class="routes">
-    <li class="phone"><b>On this phone</b><span>A speech model you download in the app. Nothing leaves the phone.</span></li>
-    <li class="android"><b>Android's speech recognition</b><span>No download. Where the phone cannot recognize speech itself, it may send your voice to its maker, and sayEmber says so.</span></li>
-    <li class="enclave"><b>Enclave</b><span>A protected server. sayEmber checks its hardware proof first and sends nothing if the check fails.</span></li>
-    <li class="cloud"><b>Cloud</b><span>A service or a server of your own, with your own API key.</span></li>
-  </ul>
+  <div class="wrap">
+    <h2>Made for writing all day</h2>
+    <div class="facts">
+      <div><h3>Long dictations</h3><p>Up to five minutes at a time, recognized in parts while you are still speaking.</p></div>
+      <div><h3>Clean text, if you want it</h3><p>An optional cleanup sets punctuation and drops filler words, with your own API key or your own server.</p></div>
+      <div><h3>A style per app</h3><p>Casual in chats, formal in e-mail. Each app can have its own style and its own speech recognition.</p></div>
+      <div><h3>Your own words</h3><p>Names and terms you add keep their spelling, like "sayEmber" or "iPhone".</p></div>
+      <div><h3>Quick menu</h3><p>Hold the bubble to insert again, copy, try again or cancel.</p></div>
+      <div><h3>History on the phone</h3><p>Recent dictations are kept encrypted for 24 hours by default. The security mode keeps nothing.</p></div>
+    </div>
+  </div>
 </section>
 
-<section class="section">
-  <h2>No account, no ads</h2>
-  <p>sayEmber has no account, no advertising and no analytics, and its developer runs no server it talks to. It needs the microphone, only while you dictate, and its accessibility service to find the text field and insert your words. Password fields are never read.</p>
-  <p>An optional cleanup fixes punctuation and filler words, with a style per app. It uses your own API key or your own server.</p>
+<section class="section" id="faq">
+  <div class="wrap split">
+    <h2>Questions</h2>
+    <div class="faq">
+      <details><summary>Is sayEmber free?</summary><p>Yes, with no ads and no account. A speech model on the phone costs nothing to use. If you choose a service such as OpenAI or Groq for recognition or cleanup, that service bills you for what you use, through your own API key.</p></details>
+      <details><summary>Does it work without internet?</summary><p>Yes, with a speech model on the phone. Once it is downloaded, dictation works offline.</p></details>
+      <details><summary>Why does it need the accessibility service?</summary><p>To find the text field, show the bubble beside it and insert your words. It reads the field's text only while inserting, never reads password fields, and nothing it reads leaves the phone.</p></details>
+      <details><summary>Which phones does it run on?</summary><p>Android 9 or newer on a 64-bit ARM phone. On a phone too slow for a speech model, sayEmber suggests Android's speech recognition instead.</p></details>
+      <details><summary>Is my text stored?</summary><p>Only on the phone: the history keeps recent dictations encrypted for 24 hours unless you change it, and you can turn it off. Statistics count words and apps, never your text or audio.</p></details>
+    </div>
+  </div>
 </section>
 
-<section class="section">
-  <h2>Get sayEmber</h2>
-  <p>Coming to Google Play. Until then, the latest version is on GitHub. It needs Android 9 or newer on a 64-bit ARM phone, in English or German.</p>
-  <div class="get">
-    <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Download from GitHub</a>
+<section class="section closing">
+  <div class="wrap">
+    <h2>Try it in your next message</h2>
+    <div class="actions">
+      <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Download for Android</a>
+    </div>
+    <p class="fine">Soon on Google Play.</p>
   </div>
 </section>

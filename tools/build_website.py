@@ -29,11 +29,27 @@ POLICIES = [
 ]
 
 WORDS = {
-    "en": {"home": "/", "switch": "Deutsch", "privacy": "Privacy policy", "privacy_path": "/privacy/",
-           "imprint": "Legal notice", "source": "Source code", "home_label": "sayEmber, home"},
-    "de": {"home": "/de/", "switch": "English", "privacy": "Datenschutz", "privacy_path": "/de/datenschutz/",
-           "imprint": "Impressum", "source": "Quellcode", "home_label": "sayEmber, Startseite"},
+    "en": {"home": "/", "privacy": "Privacy policy", "privacy_path": "/privacy/", "imprint": "Legal notice",
+           "home_label": "sayEmber, home", "how": "How it works", "privacy_nav": "Privacy", "faq": "FAQ",
+           "download": "Download", "app": "App", "legal": "Legal", "contact": "Contact",
+           "source": "Source code", "changes": "What's new", "language": "Language",
+           "about": "Voice dictation for Android. Your voice stays on the phone unless you choose a server."},
+    "de": {"home": "/de/", "privacy": "Datenschutz", "privacy_path": "/de/datenschutz/", "imprint": "Impressum",
+           "home_label": "sayEmber, Startseite", "how": "So geht's", "privacy_nav": "Datenschutz", "faq": "Fragen",
+           "download": "Herunterladen", "app": "App", "legal": "Rechtliches", "contact": "Kontakt",
+           "source": "Quellcode", "changes": "Neuigkeiten", "language": "Sprache",
+           "about": "Sprache zu Text für Android. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst."},
 }
+
+RELEASES = "https://github.com/EinFabo/amber/releases"
+GLOBE = ('<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'
+         '<path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/></svg>')
+
+# On the English start page only: a browser set to German goes to /de/ on its first visit from
+# elsewhere. "English" in the footer links to /?lang=en, which stays. Nothing is stored.
+REDIRECT = ("<script>(function(){var l=(navigator.languages&&navigator.languages[0])||navigator.language||'';"
+            "if(/^de\\b/i.test(l)&&location.search.indexOf('lang=en')<0&&document.referrer.indexOf(location.origin)!==0)"
+            "location.replace('/de/');})();</script>\n")
 
 URL = re.compile(r"https://[^\s)<]+[^\s).,;:<]")
 
@@ -43,19 +59,30 @@ def shell(meta, body):
     w = WORDS[lang]
     other = meta.get("other")
     alternates = ""
-    switch = ""
     if other:
         other_lang = "de" if lang == "en" else "en"
         alternates = (f'<link rel="alternate" hreflang="{lang}" href="{SITE}{meta["path"]}">\n'
                       f'<link rel="alternate" hreflang="{other_lang}" href="{SITE}{other}">\n')
-        switch = f'<nav><a href="{other}" hreflang="{other_lang}" lang="{other_lang}">{w["switch"]}</a></nav>'
+        if "/" in (meta["path"], other):
+            alternates += f'<link rel="alternate" hreflang="x-default" href="{SITE}/">\n'
+    # The footer's language choice: the same page in the other language where there is one.
+    en_href = (meta["path"] if lang == "en" else other) or "/"
+    de_href = (meta["path"] if lang == "de" else other) or "/de/"
+    if en_href == "/":
+        en_href = "/?lang=en"
+    current = ' aria-current="true"'
+    languages = (f'<span class="language">{GLOBE}<span class="sr">{w["language"]}:</span>'
+                 f'<a href="{en_href}" hreflang="en" lang="en"{current if lang == "en" else ""}>English</a>'
+                 f'<a href="{de_href}" hreflang="de" lang="de"{current if lang == "de" else ""}>Deutsch</a></span>')
     script = f'<script src="{meta["script"]}" defer></script>\n' if meta.get("script") else ""
+    redirect = REDIRECT if meta.get("redirect") else ""
+    home = w["home"]
     return f"""<!DOCTYPE html>
 <html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(meta["title"])}</title>
+{redirect}<title>{html.escape(meta["title"])}</title>
 <meta name="description" content="{html.escape(meta["description"])}">
 <link rel="canonical" href="{SITE}{meta["path"]}">
 {alternates}<meta name="theme-color" content="#0a0a0a">
@@ -65,21 +92,40 @@ def shell(meta, body):
 <link rel="stylesheet" href="/style.css">
 {script}</head>
 <body>
-<div class="page">
 <header class="masthead">
-<a class="wordmark" href="{w["home"]}" aria-label="{w["home_label"]}">say<span>Ember</span></a>
-{switch}
+<div class="wrap">
+<a class="wordmark" href="{home}" aria-label="{w["home_label"]}">say<span>Ember</span></a>
+<nav aria-label="{w["home_label"]}">
+<a href="{home}#how">{w["how"]}</a>
+<a href="{home}#privacy">{w["privacy_nav"]}</a>
+<a href="{home}#faq">{w["faq"]}</a>
+</nav>
+<a class="button small" href="{RELEASES}/latest">{w["download"]}</a>
+</div>
 </header>
 <main>
 {body.strip()}
 </main>
 <footer class="footer">
-<a href="{w["privacy_path"]}">{w["privacy"]}</a>
-<a href="/impressum/">{w["imprint"]}</a>
-<a href="mailto:support@sayember.com">support@sayember.com</a>
-<a href="https://github.com/EinFabo/amber">{w["source"]}</a>
-</footer>
+<div class="wrap">
+<div class="footer-grid">
+<div><a class="wordmark" href="{home}">say<span>Ember</span></a><p class="about">{w["about"]}</p></div>
+<div><h4>{w["app"]}</h4><ul>
+<li><a href="{RELEASES}/latest">{w["download"]}</a></li>
+<li><a href="{RELEASES}">{w["changes"]}</a></li>
+<li><a href="https://github.com/EinFabo/amber">{w["source"]}</a></li>
+</ul></div>
+<div><h4>{w["legal"]}</h4><ul>
+<li><a href="{w["privacy_path"]}">{w["privacy"]}</a></li>
+<li><a href="/impressum/">{w["imprint"]}</a></li>
+</ul></div>
+<div><h4>{w["contact"]}</h4><ul>
+<li><a href="mailto:support@sayember.com">support@sayember.com</a></li>
+</ul></div>
 </div>
+<div class="footer-base"><span>© 2026 Fabian Raasch</span>{languages}</div>
+</div>
+</footer>
 </body>
 </html>
 """
@@ -153,7 +199,8 @@ def policy_body(text):
             lines.append(line)
     flush()
     close_list()
-    body = '<article class="doc">\n' + f"<h1>{html.escape(title)}</h1>\n" + "\n".join(parts) + "\n</article>"
+    body = ('<div class="wrap">\n<article class="doc">\n' + f"<h1>{html.escape(title)}</h1>\n"
+            + "\n".join(parts) + "\n</article>\n</div>")
     return title, body
 
 
