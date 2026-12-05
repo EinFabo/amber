@@ -33,12 +33,12 @@ WORDS = {
            "home_label": "sayEmber, home", "how": "How it works", "privacy_nav": "Privacy", "faq": "FAQ",
            "download": "Download", "app": "App", "legal": "Legal", "contact": "Contact",
            "source": "Source code", "changes": "What's new", "language": "Language",
-           "about": "Voice dictation for Android. Your voice stays on the phone unless you choose a server."},
+           "about": "Voice dictation for Android, made by Fabian Raasch in Berlin."},
     "de": {"home": "/de/", "privacy": "Datenschutz", "privacy_path": "/de/datenschutz/", "imprint": "Impressum",
            "home_label": "sayEmber, Startseite", "how": "So geht's", "privacy_nav": "Datenschutz", "faq": "Fragen",
            "download": "Herunterladen", "app": "App", "legal": "Rechtliches", "contact": "Kontakt",
            "source": "Quellcode", "changes": "Neuigkeiten", "language": "Sprache",
-           "about": "Sprache zu Text für Android. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst."},
+           "about": "Diktieren auf Android, entwickelt von Fabian Raasch in Berlin."},
 }
 
 RELEASES = "https://github.com/EinFabo/amber/releases"

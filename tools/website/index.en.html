@@ -2,20 +2,20 @@ lang: en
 path: /
 other: /de/
 title: sayEmber: voice dictation for Android
-description: Tap the bubble, speak, and the text is in, in almost any app. Your voice stays on the phone unless you choose a server.
+description: Voice dictation for Android that writes straight into the app you are using. It works with your keyboard, and on most phones your voice never leaves the device.
 script: /demo.js
 redirect: de
 ---
 <section class="hero">
   <div class="wrap">
     <div class="hero-text">
-    <h1>Tap the bubble, speak, the text is in.</h1>
-    <p class="lede">sayEmber writes what you say into the text field you are in, in almost any app on your Android phone. Your voice stays on the phone unless you choose a server.</p>
+    <h1>Talk instead of typing.</h1>
+    <p class="lede">sayEmber puts what you say straight into the app you're typing in, whether that's a chat, an e-mail or a note. On most phones your voice never leaves the device.</p>
     <div class="actions">
       <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Download for Android</a>
       <span class="button quiet" aria-disabled="true">Soon on Google Play</span>
     </div>
-    <p class="fine">Free, no account, no ads. Android 9 or newer.</p>
+    <p class="fine">Free and open source. Needs Android 9 or newer.</p>
     </div>
     <div class="hero-visual">
     <div class="stage">
@@ -49,12 +49,12 @@ redirect: de
 
 <section class="section" id="how">
   <div class="wrap">
-    <h2>Dictation where you are already typing</h2>
-    <p class="intro">No keyboard to switch to, no app to copy from. sayEmber puts the words straight into the field.</p>
+    <h2>It works with the keyboard you have</h2>
+    <p class="intro">Gboard, Samsung Keyboard and SwiftKey stay as they are. sayEmber adds a small bubble next to the text field and types into it for you.</p>
     <ol class="steps">
-      <li><h3>Tap into a text field</h3><p>In a chat, an e-mail, a note or a search. The amber bubble appears beside it.</p></li>
-      <li><h3>Tap the bubble and speak</h3><p>Talk as long as you like, up to five minutes. The bubble shows that it hears you.</p></li>
-      <li><h3>Tap it again</h3><p>Your words land at the cursor. Password fields are left alone.</p></li>
+      <li><h3>Tap into a text field</h3><p>A small amber bubble appears, clear of the keyboard. You can drag it wherever it suits you.</p></li>
+      <li><h3>Tap the bubble and speak</h3><p>Its bars move with your voice, so you can see it's listening. One dictation can run for up to five minutes.</p></li>
+      <li><h3>Tap it again</h3><p>The text appears at the cursor. In password fields the bubble doesn't show up at all.</p></li>
     </ol>
   </div>
 </section>
@@ -63,52 +63,53 @@ redirect: de
   <div class="wrap split">
     <div>
       <h2>You see where your voice went</h2>
-      <p>By default your voice stays on the phone. A server only gets it when you choose one, and every dictation is labelled with where it was recognized.</p>
-      <p>sayEmber never sends your voice somewhere less private than you chose. It has no account, no advertising and no analytics, and its developer runs no server it talks to.</p>
+      <p>On most phones, setup downloads a speech model and everything is recognized on the phone itself. Where a phone is too slow for that, sayEmber suggests Android's speech recognition, which may send audio to Google. A server of your own or a paid service is always your choice, and each dictation is labelled with where it was recognized.</p>
+      <p>If the server you picked can't be reached, sayEmber tells you and keeps the recording. Another recognition only steps in if you set one up, and never one that is less private. I don't run a server of my own, so nothing you say ever reaches me.</p>
       <p><a href="/privacy/">Read the privacy policy</a></p>
     </div>
     <ul class="routes">
-      <li class="on-phone"><b>On this phone</b><span>A speech model you download in the app. Nothing leaves the phone, and it works without internet.</span></li>
-      <li class="android"><b>Android's speech recognition</b><span>No download. Where the phone cannot recognize speech itself, it may send your voice to its maker, and sayEmber says so.</span></li>
-      <li class="enclave"><b>Enclave</b><span>A protected server. sayEmber checks its hardware proof first and sends nothing if the check fails.</span></li>
-      <li class="cloud"><b>Cloud</b><span>A service or a server of your own, with your own API key.</span></li>
+      <li class="on-phone"><b>On this phone</b><span>A speech model you download once in the app. After that, dictation works offline.</span></li>
+      <li class="android"><b>Android's speech recognition</b><span>Needs no download. On phones that can't recognize speech offline, Android may send the audio to Google or the phone's maker, and sayEmber tells you when that can happen.</span></li>
+      <li class="enclave"><b>Enclave</b><span>A server in a sealed enclave that even its operator can't look into. sayEmber checks the hardware's proof of that first and sends nothing if the check fails.</span></li>
+      <li class="cloud"><b>Cloud</b><span>OpenAI, Groq or a server you run yourself, with your own API key.</span></li>
     </ul>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Made for writing all day</h2>
+    <h2>What else it does</h2>
     <div class="facts">
-      <div><h3>Long dictations</h3><p>Up to five minutes at a time, recognized in parts while you are still speaking.</p></div>
-      <div><h3>Clean text, if you want it</h3><p>An optional cleanup sets punctuation and drops filler words, with your own API key or your own server.</p></div>
-      <div><h3>A style per app</h3><p>Casual in chats, formal in e-mail. Each app can have its own style and its own speech recognition.</p></div>
-      <div><h3>Your own words</h3><p>Names and terms you add keep their spelling, like "sayEmber" or "iPhone".</p></div>
-      <div><h3>Quick menu</h3><p>Hold the bubble to insert again, copy, try again or cancel.</p></div>
-      <div><h3>History on the phone</h3><p>Recent dictations are kept encrypted for 24 hours by default. The security mode keeps nothing.</p></div>
+      <div><h3>Long dictations</h3><p>Up to five minutes in one go. sayEmber recognizes it in parts while you're still talking, so the text is ready soon after you stop.</p></div>
+      <div><h3>Cleanup</h3><p>Optional. A language model adds punctuation and removes the "um"s. It needs your own API key or server, otherwise you get the text as recognized.</p></div>
+      <div><h3>Style per app</h3><p>Relaxed in WhatsApp, complete sentences in Gmail. Each app can also use a different speech recognition.</p></div>
+      <div><h3>Own words</h3><p>Add names and terms that keep getting misspelled, like a colleague's surname or a product name.</p></div>
+      <div><h3>Quick menu</h3><p>Hold the bubble to insert the last text again, copy it or cancel a dictation.</p></div>
+      <div><h3>History</h3><p>If the app you were writing in crashes, your last dictations are still there. They're kept encrypted on the phone for 24 hours, and you can turn this off.</p></div>
     </div>
   </div>
 </section>
 
 <section class="section" id="faq">
   <div class="wrap split">
-    <h2>Questions</h2>
+    <h2>Common questions</h2>
     <div class="faq">
-      <details><summary>Is sayEmber free?</summary><p>Yes, with no ads and no account. A speech model on the phone costs nothing to use. If you choose a service such as OpenAI or Groq for recognition or cleanup, that service bills you for what you use, through your own API key.</p></details>
-      <details><summary>Does it work without internet?</summary><p>Yes, with a speech model on the phone. Once it is downloaded, dictation works offline.</p></details>
-      <details><summary>Why does it need the accessibility service?</summary><p>To find the text field, show the bubble beside it and insert your words. It reads the field's text only while inserting, never reads password fields, and nothing it reads leaves the phone.</p></details>
-      <details><summary>Which phones does it run on?</summary><p>Android 9 or newer on a 64-bit ARM phone. On a phone too slow for a speech model, sayEmber suggests Android's speech recognition instead.</p></details>
-      <details><summary>Is my text stored?</summary><p>Only on the phone: the history keeps recent dictations encrypted for 24 hours unless you change it, and you can turn it off. Statistics count words and apps, never your text or audio.</p></details>
+      <details><summary>Is sayEmber free?</summary><p>Yes. There are no ads and no account. Recognition on the phone costs nothing. If you use OpenAI or Groq, they bill you through your own API key at their prices.</p></details>
+      <details><summary>Does it work without internet?</summary><p>Yes, once you've downloaded a speech model in the app. The first one is about 80 MB; a more accurate one of about 650 MB can follow.</p></details>
+      <details><summary>Why does it need the accessibility service?</summary><p>Android only lets an app type into other apps through this service. sayEmber uses it to notice when you tap into a text field and to insert your words. It reads what's already in the field only at that moment, so the new text fits in at the cursor, and none of it leaves the phone.</p></details>
+      <details><summary>Which phones does it run on?</summary><p>Android 9 or newer on a 64-bit phone. Some budget phones run a 32-bit Android and can't install it. On slow phones the speech model can lag behind; sayEmber then suggests Android's own speech recognition.</p></details>
+      <details><summary>Is my text stored?</summary><p>Only on your phone, in the history described above. The statistics count words and minutes, not what you said.</p></details>
+      <details><summary>Can I check what it does?</summary><p>Yes. The source code is public on GitHub under the Apache 2.0 license, and the <a href="/privacy/">privacy policy</a> lists every connection the app makes.</p></details>
     </div>
   </div>
 </section>
 
 <section class="section closing">
   <div class="wrap">
-    <h2>Try it in your next message</h2>
+    <h2>Download sayEmber</h2>
     <div class="actions">
       <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Download for Android</a>
     </div>
-    <p class="fine">Soon on Google Play.</p>
+    <p class="fine">From GitHub for now. The Google Play version is on its way.</p>
   </div>
 </section>

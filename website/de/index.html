@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>sayEmber: Sprache zu Text für Android</title>
-<meta name="description" content="Bubble tippen, sprechen, fertig, in fast jeder App. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst.">
+<meta name="description" content="Diktieren auf Android, direkt in die App, in der du gerade schreibst. Funktioniert mit deiner Tastatur, und auf den meisten Handys verlässt deine Stimme nie das Gerät.">
 <link rel="canonical" href="https://sayember.com/de/">
 <link rel="alternate" hreflang="de" href="https://sayember.com/de/">
 <link rel="alternate" hreflang="en" href="https://sayember.com/">
@@ -32,13 +32,13 @@
 <section class="hero">
   <div class="wrap">
     <div class="hero-text">
-    <h1>Bubble tippen, sprechen, fertig.</h1>
-    <p class="lede">sayEmber schreibt, was du sagst, in das Textfeld, in dem du gerade bist, in fast jeder App auf deinem Android-Handy. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst.</p>
+    <h1>Sprechen statt tippen.</h1>
+    <p class="lede">sayEmber schreibt, was du sagst, direkt in die App, in der du gerade tippst, ob Chat, E-Mail oder Notiz. Auf den meisten Handys verlässt deine Stimme dabei nie das Gerät.</p>
     <div class="actions">
       <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Für Android herunterladen</a>
       <span class="button quiet" aria-disabled="true">Bald bei Google Play</span>
     </div>
-    <p class="fine">Kostenlos, ohne Konto, ohne Werbung. Ab Android 9.</p>
+    <p class="fine">Kostenlos und quelloffen. Läuft ab Android 9.</p>
     </div>
     <div class="hero-visual">
     <div class="stage">
@@ -72,12 +72,12 @@
 
 <section class="section" id="how">
   <div class="wrap">
-    <h2>Diktieren, wo du sowieso schreibst</h2>
-    <p class="intro">Keine Tastatur zum Wechseln, keine App zum Kopieren. sayEmber fügt die Wörter direkt ins Feld ein.</p>
+    <h2>Deine Tastatur bleibt, wie sie ist</h2>
+    <p class="intro">Ob Gboard, Samsung-Tastatur oder SwiftKey: Du musst nichts umstellen. sayEmber legt eine kleine Bubble neben das Textfeld und schreibt für dich hinein.</p>
     <ol class="steps">
-      <li><h3>Tippe in ein Textfeld</h3><p>In einem Chat, einer E-Mail, einer Notiz oder einer Suche. Die orange Bubble erscheint daneben.</p></li>
-      <li><h3>Tippe auf die Bubble und sprich</h3><p>So lange du willst, bis zu fünf Minuten. Die Bubble zeigt, dass sie dich hört.</p></li>
-      <li><h3>Tippe noch einmal</h3><p>Deine Wörter stehen am Cursor. Passwortfelder lässt sayEmber in Ruhe.</p></li>
+      <li><h3>Tippe in ein Textfeld</h3><p>Eine kleine orange Bubble erscheint, ohne der Tastatur im Weg zu sein. Du kannst sie hinziehen, wo sie dich nicht stört.</p></li>
+      <li><h3>Tippe auf die Bubble und sprich</h3><p>Ihre Balken bewegen sich mit deiner Stimme, so siehst du, dass sie zuhört. Ein Diktat darf bis zu fünf Minuten lang sein.</p></li>
+      <li><h3>Tippe noch einmal</h3><p>Der Text steht am Cursor. In Passwortfeldern erscheint die Bubble gar nicht erst.</p></li>
     </ol>
   </div>
 </section>
@@ -86,60 +86,61 @@
   <div class="wrap split">
     <div>
       <h2>Du siehst, wohin deine Stimme ging</h2>
-      <p>Standardmäßig bleibt deine Stimme auf dem Handy. Ein Server bekommt sie nur, wenn du einen wählst, und jedes Diktat zeigt, wo es erkannt wurde.</p>
-      <p>sayEmber schickt deine Stimme nie an einen Ort, der weniger privat ist als der, den du gewählt hast. Es hat kein Konto, keine Werbung und keine Analyse, und sein Entwickler betreibt keinen Server, mit dem es spricht.</p>
+      <p>Auf den meisten Handys lädt die Einrichtung ein Modell herunter, und alles wird direkt auf dem Handy erkannt. Ist ein Handy dafür zu langsam, schlägt sayEmber die Spracherkennung von Android vor, die Aufnahmen an Google schicken kann. Ein eigener Server oder ein bezahlter Dienst ist immer deine Entscheidung, und jedes Diktat zeigt, wo es erkannt wurde.</p>
+      <p>Ist der gewählte Server nicht erreichbar, sagt sayEmber dir das und behält die Aufnahme. Eine andere Spracherkennung springt nur ein, wenn du eine eingerichtet hast, und nie eine, die weniger privat ist. Ich betreibe selbst keinen Server, was du sagst, landet also nie bei mir.</p>
       <p><a href="/de/datenschutz/">Datenschutzerklärung lesen</a></p>
     </div>
     <ul class="routes">
-      <li class="on-phone"><b>Auf dem Handy</b><span>Ein Modell, das du in der App herunterlädst. Nichts verlässt das Handy, und es geht ohne Internet.</span></li>
-      <li class="android"><b>Spracherkennung von Android</b><span>Kein Download. Wo das Handy Sprache nicht selbst erkennt, kann es deine Stimme an seinen Hersteller senden, und sayEmber sagt dir das.</span></li>
-      <li class="enclave"><b>Enklave</b><span>Ein geschützter Server. sayEmber prüft zuerst seinen Hardware-Nachweis und sendet nichts, wenn die Prüfung scheitert.</span></li>
-      <li class="cloud"><b>Cloud</b><span>Ein Dienst oder dein eigener Server, mit deinem eigenen API-Schlüssel.</span></li>
+      <li class="on-phone"><b>Auf dem Handy</b><span>Ein Modell, das du einmal in der App herunterlädst. Danach diktierst du auch offline.</span></li>
+      <li class="android"><b>Spracherkennung von Android</b><span>Braucht keinen Download. Auf Handys, die Sprache nicht offline erkennen, kann Android die Aufnahme an Google oder den Hersteller schicken, und sayEmber sagt dir, wann das passieren kann.</span></li>
+      <li class="enclave"><b>Enklave</b><span>Ein Server in einer abgeschotteten Enklave, in die nicht einmal der Betreiber hineinsehen kann. sayEmber prüft zuerst den Nachweis der Hardware und sendet nichts, wenn er nicht stimmt.</span></li>
+      <li class="cloud"><b>Cloud</b><span>OpenAI, Groq oder ein Server, den du selbst betreibst, mit deinem eigenen API-Schlüssel.</span></li>
     </ul>
   </div>
 </section>
 
 <section class="section">
   <div class="wrap">
-    <h2>Gemacht, um den ganzen Tag zu schreiben</h2>
+    <h2>Was es noch kann</h2>
     <div class="facts">
-      <div><h3>Lange Diktate</h3><p>Bis zu fünf Minuten am Stück, in Teilen erkannt, während du noch sprichst.</p></div>
-      <div><h3>Sauberer Text, wenn du willst</h3><p>Eine Bereinigung nach Wunsch setzt Satzzeichen und streicht Füllwörter, mit deinem eigenen API-Schlüssel oder deinem eigenen Server.</p></div>
-      <div><h3>Ein Stil pro App</h3><p>Locker im Chat, förmlich in der E-Mail. Jede App kann ihren eigenen Stil und ihre eigene Spracherkennung haben.</p></div>
-      <div><h3>Deine eigenen Wörter</h3><p>Namen und Begriffe, die du einträgst, behalten ihre Schreibweise, etwa „sayEmber“ oder „iPhone“.</p></div>
-      <div><h3>Schnellmenü</h3><p>Halte die Bubble gedrückt für Nochmal einfügen, Kopieren, Nochmal versuchen oder Abbrechen.</p></div>
-      <div><h3>Verlauf auf dem Handy</h3><p>Deine letzten Diktate bleiben standardmäßig 24 Stunden verschlüsselt gespeichert. Der Sicherheitsmodus behält nichts.</p></div>
+      <div><h3>Lange Diktate</h3><p>Bis zu fünf Minuten am Stück. sayEmber erkennt schon Teile, während du noch sprichst, so ist der Text kurz nach dem Ende fertig.</p></div>
+      <div><h3>Bereinigung</h3><p>Wenn du willst, setzt ein Sprachmodell Satzzeichen und streicht die „ähm“s. Dafür brauchst du einen eigenen API-Schlüssel oder Server, sonst kommt der Text, wie er erkannt wurde.</p></div>
+      <div><h3>Stil pro App</h3><p>Locker in WhatsApp, ganze Sätze in Gmail. Jede App kann auch eine andere Spracherkennung nutzen.</p></div>
+      <div><h3>Eigene Wörter</h3><p>Trag Namen und Begriffe ein, die sonst falsch geschrieben werden, etwa den Nachnamen einer Kollegin oder einen Produktnamen.</p></div>
+      <div><h3>Schnellmenü</h3><p>Halte die Bubble gedrückt, um den letzten Text nochmal einzufügen, ihn zu kopieren oder ein Diktat abzubrechen.</p></div>
+      <div><h3>Verlauf</h3><p>Stürzt die App ab, in der du geschrieben hast, sind deine letzten Diktate noch da. Sie bleiben 24 Stunden verschlüsselt auf dem Handy, und du kannst das abschalten.</p></div>
     </div>
   </div>
 </section>
 
 <section class="section" id="faq">
   <div class="wrap split">
-    <h2>Fragen</h2>
+    <h2>Häufige Fragen</h2>
     <div class="faq">
-      <details><summary>Kostet sayEmber etwas?</summary><p>Nein, ohne Werbung und ohne Konto. Ein Modell auf dem Handy kostet nichts. Wählst du einen Dienst wie OpenAI oder Groq für die Spracherkennung oder die Bereinigung, rechnet dieser Dienst über deinen eigenen API-Schlüssel ab, was du nutzt.</p></details>
-      <details><summary>Geht es ohne Internet?</summary><p>Ja, mit einem Modell auf dem Handy. Ist es heruntergeladen, diktierst du offline.</p></details>
-      <details><summary>Warum braucht sayEmber die Bedienungshilfe?</summary><p>Um das Textfeld zu finden, die Bubble daneben zu zeigen und deine Wörter einzufügen. Den Text im Feld liest es nur beim Einfügen, Passwortfelder nie, und nichts davon verlässt das Handy.</p></details>
-      <details><summary>Auf welchen Handys läuft es?</summary><p>Ab Android 9 auf einem 64-Bit-ARM-Handy. Ist ein Handy zu langsam für ein Modell, schlägt sayEmber die Spracherkennung von Android vor.</p></details>
-      <details><summary>Wird mein Text gespeichert?</summary><p>Nur auf dem Handy: Der Verlauf behält deine letzten Diktate verschlüsselt 24 Stunden, wenn du es nicht änderst, und du kannst ihn abschalten. Die Statistik zählt Wörter und Apps, nie deinen Text oder deine Aufnahme.</p></details>
+      <details><summary>Kostet sayEmber etwas?</summary><p>Nein. Es gibt keine Werbung und kein Konto. Die Erkennung auf dem Handy kostet nichts. Nutzt du OpenAI oder Groq, rechnen die über deinen eigenen API-Schlüssel zu ihren Preisen ab.</p></details>
+      <details><summary>Geht es ohne Internet?</summary><p>Ja, sobald du in der App ein Modell heruntergeladen hast. Das erste hat etwa 80 MB; ein genaueres mit etwa 650 MB kann folgen.</p></details>
+      <details><summary>Warum braucht sayEmber die Bedienungshilfe?</summary><p>Android lässt eine App nur über diesen Dienst in andere Apps schreiben. sayEmber merkt damit, wann du in ein Textfeld tippst, und fügt deine Wörter ein. Was schon im Feld steht, liest es nur in diesem Moment, damit der neue Text am Cursor passt, und nichts davon verlässt das Handy.</p></details>
+      <details><summary>Auf welchen Handys läuft es?</summary><p>Ab Android 9 auf einem 64-Bit-Handy. Manche günstigen Handys laufen mit einem 32-Bit-Android, dort lässt es sich nicht installieren. Auf langsamen Handys kommt das Modell manchmal nicht hinterher; dann schlägt sayEmber die Spracherkennung von Android vor.</p></details>
+      <details><summary>Wird mein Text gespeichert?</summary><p>Nur auf deinem Handy, im Verlauf von oben. Die Statistik zählt Wörter und Minuten, nicht, was du gesagt hast.</p></details>
+      <details><summary>Kann ich nachprüfen, was die App tut?</summary><p>Ja. Der Quellcode liegt offen auf GitHub, unter der Apache-2.0-Lizenz, und die <a href="/de/datenschutz/">Datenschutzerklärung</a> nennt jede Verbindung, die die App aufbaut.</p></details>
     </div>
   </div>
 </section>
 
 <section class="section closing">
   <div class="wrap">
-    <h2>Probier es bei deiner nächsten Nachricht</h2>
+    <h2>sayEmber herunterladen</h2>
     <div class="actions">
       <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Für Android herunterladen</a>
     </div>
-    <p class="fine">Bald bei Google Play.</p>
+    <p class="fine">Vorerst über GitHub. Die Version für Google Play ist unterwegs.</p>
   </div>
 </section>
 </main>
 <footer class="footer">
 <div class="wrap">
 <div class="footer-grid">
-<div><a class="wordmark" href="/de/">say<span>Ember</span></a><p class="about">Sprache zu Text für Android. Deine Stimme bleibt auf dem Handy, solange du keinen Server wählst.</p></div>
+<div><a class="wordmark" href="/de/">say<span>Ember</span></a><p class="about">Diktieren auf Android, entwickelt von Fabian Raasch in Berlin.</p></div>
 <div><h4>App</h4><ul>
 <li><a href="https://github.com/EinFabo/amber/releases/latest">Herunterladen</a></li>
 <li><a href="https://github.com/EinFabo/amber/releases">Neuigkeiten</a></li>
