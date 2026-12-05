@@ -1,0 +1,5 @@
+- The cleanup costs a fraction of what it did: the prompt has one beginning for everyone, which Tinfoil keeps
+- Your own words keep their spelling, such as "sayEmber" or "iPhone"
+- Your own instruction may now add words, like an emoji after every sentence or a sign-off
+- If Tinfoil hangs, a second try goes out after 4 s, and History says when a text went in as recognized
+- Dictating into an empty WhatsApp field on Android 12 and older no longer puts "Message" in front of your words
