@@ -22,6 +22,11 @@ the texts as they are; change them only together with the app.
 
   Build the bundle with `./gradlew :app:bundleRelease` (native libraries stay uncompressed in
   the bundle, symbol tables included).
+  Chosen 2026-12-05: Google makes the app signing key. The upload key lives on the signing host
+  only; build the bundle unsigned (no `keystore.properties` in the clone), copy it there and sign
+  it with `jarsigner -sigalg SHA256withRSA -digestalg SHA-256 <aab> upload` and the upload
+  keystore, then check it with `keytool -printcert -jarfile <aab>`: the owner must be
+  `CN=sayEmber upload`.
 - **Privacy policy.** A public URL on your domain (the same text as `docs/PRIVACY.md`), with the
   controller's name, postal address and a contact e-mail filled in - the app still shows the
   placeholder line in red until they are in. Set `PrivacyPolicy.PRIVACY_URL` to the same address.

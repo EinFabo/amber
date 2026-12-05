@@ -870,6 +870,11 @@ a tool, a bubble, text into other apps). Biggest first:
 - [ ] **App bundle**: `bundleRelease`, an upload key, Play App Signing - Play installs and
       GitHub/F-Droid installs then cannot update each other (unless the store key goes to Play).
       Fabi 2026-12-05: Google makes the app signing key; the GitHub key stays his alone.
+      Upload key made 2026-12-05 (`CN=sayEmber upload`, RSA 4096, valid to 2056), kept on the
+      signing host only, next to the other keys; certificate SHA-256
+      `32:15:07:63:A7:89:76:DE:61:AC:4C:96:CB:17:72:E5:81:96:86:0A:70:53:A4:51:B2:E7:DC:8F:55:34:D1:CC`.
+      The first bundle, 0.36.2 (versionCode 78), is built and signed with it (`bundleRelease`
+      unsigned, then `jarsigner` on the host); the first upload registers the key with Play.
 - [ ] Android developer verification: `com.embersay` registered, the GitHub key too.
 - [ ] **Privacy policy** at a public URL with an e-mail contact. In the app since 2026-11-22
       (About → Privacy policy, store review item 18) and extended to Play and the website; the
