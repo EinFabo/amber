@@ -11,7 +11,9 @@ no server that sayEmber talks to and receives nothing from the app.
 
 Responsible for sayEmber:
 
-[Controller (name and postal address) and contact e-mail: to be added before publishing]
+Fabian Raasch, Bahnhofstr. 2a, 12555 Berlin, Germany
+
+E-mail: support@sayember.com
 
 Questions about this policy can also be asked at https://github.com/EinFabo/amber/issues.
 

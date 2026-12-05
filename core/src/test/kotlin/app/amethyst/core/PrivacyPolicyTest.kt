@@ -66,7 +66,7 @@ class PrivacyPolicyTest {
     }
 
     @Test
-    fun `the app's policy texts read as a title, sections and one line still to fill in`() {
+    fun `the app's policy texts read as a title, sections with nothing left to fill in`() {
         // The raw resources of :app, in both languages: Markdown they do not use (bold, a table)
         // would show as stray marks on the phone.
         for (folder in listOf("raw", "raw-de")) {
@@ -74,7 +74,7 @@ class PrivacyPolicyTest {
             val blocks = PrivacyPolicy.parse(file.readText())
             assertEquals(PolicyBlock.Title::class, blocks.first()::class, folder)
             assertEquals(7, blocks.count { it is PolicyBlock.Heading }, folder)
-            assertEquals(1, blocks.count { it is PolicyBlock.Missing }, folder)
+            assertEquals(0, blocks.count { it is PolicyBlock.Missing }, folder)
             val texts = blocks.map { block ->
                 when (block) {
                     is PolicyBlock.Title -> block.text

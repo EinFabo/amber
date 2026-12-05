@@ -11,7 +11,9 @@ betreibt keinen Server, mit dem sayEmber spricht, und bekommt nichts von der App
 
 Verantwortlich für sayEmber:
 
-[Verantwortlicher (Name und Anschrift) und Kontakt-E-Mail: werden vor der Veröffentlichung ergänzt]
+Fabian Raasch, Bahnhofstr. 2a, 12555 Berlin, Deutschland
+
+E-Mail: support@sayember.com
 
 Fragen zu dieser Erklärung kannst du auch unter https://github.com/EinFabo/amber/issues stellen.
 

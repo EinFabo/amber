@@ -582,12 +582,9 @@ a dictation with a real voice on the A20e is still to try (the TTS voice from th
 its microphone). Also seen there: behind Android's first microphone dialog the step already says
 "Noch nicht erlaubt".
 Open for Fabi:
-- [ ] **Controller and contact e-mail in the privacy policy.** `docs/PRIVACY.md` and the
-      in-app copies (`app/src/main/res/raw/privacy_policy.txt`, `raw-de/privacy_policy.txt`)
-      say "[Controller (name and postal address) and contact e-mail: to be added before
-      publishing]" - the app shows that line in red. Replace it in all three with the name,
-      postal address and an e-mail address (Play wants a contact in the policy).
-- [ ] **The policy's web address.** Once the policy is on your domain, set
+- [ ] **The policy's web address.** The domain is bought (sayember.com, 2026-12-05; the policy
+      names support@sayember.com, forwarded by Cloudflare Email Routing). Once the policy is on
+      the site, set
       `PrivacyPolicy.PRIVACY_URL` (`core/.../privacy/PrivacyPolicy.kt`, https only): the policy
       page in About then offers "Open on the web". The same address goes into the Console.
 - Built (item 18, 19, 20, 21, 23), to try on a phone: About → Privacy policy in English and
@@ -859,9 +856,10 @@ a tool, a bubble, text into other apps). Biggest first:
       **video** - after the item above.
 - [ ] `MicProxyActivity` (invisible activity that gets the microphone when the service is
       refused): could look like working around background limits - keep it out of the video,
-      or leave it out of a Play build. Unverified how review treats it.
-- [ ] **Closed test, 12 testers for 14 days** - only for a personal account created after
-      2023-11-13 (Fabi: when was it made?).
+      or leave it out of a Play build. Unverified how review treats it. Fabi 2026-12-05: it
+      stays in the Play build, kept out of the videos; PLAY-CONSOLE.md has the answer if asked.
+- [ ] **Closed test, 12 testers for 14 days** - needed: Fabi's personal account was made after
+      2023-11-13 (2026-12-05). Start it with the first internal build.
 - [ ] **Data safety form**: voice recordings and text sent to the service the user picks
       (Groq, OpenAI, Tinfoil, own server), ephemeral, not shared; encrypted in transit (except
       http to an own server at home); no account, no ads.
@@ -869,6 +867,7 @@ a tool, a bubble, text into other apps). Biggest first:
       ads no, trader status; AI content policy looks out of scope (a productivity feature).
 - [ ] **App bundle**: `bundleRelease`, an upload key, Play App Signing - Play installs and
       GitHub/F-Droid installs then cannot update each other (unless the store key goes to Play).
+      Fabi 2026-12-05: Google makes the app signing key; the GitHub key stays his alone.
 - [ ] Android developer verification: `com.embersay` registered, the GitHub key too.
 - [ ] **Privacy policy** at a public URL with an e-mail contact. In the app since 2026-11-22
       (About → Privacy policy, store review item 18) and extended to Play and the website; the
