@@ -14,7 +14,6 @@
   --ash: #ededed;
   --smoke: #8a8a8a;
   --flame: #ffb020;
-  --glow: rgba(255, 176, 32, 0.2);
   --leaf: #6ccb8f;
   --slate: #8fa3bf;
   --measure: 38rem;
@@ -112,27 +111,28 @@ a:hover { text-decoration-thickness: 2px; }
 .field .word.in { opacity: 1; }
 
 .bubble {
+  /* The app's bubble view: 80 px with the 56 px disc in its middle, drawn by demo.js. */
   flex: none;
-  width: 3.5rem;
-  height: 3.5rem;
-  border-radius: 50%;
+  position: relative;
+  width: 80px;
+  height: 80px;
+  margin: -12px -12px -12px -4px;
   border: 0;
   padding: 0;
+  background: none;
+  border-radius: 50%;
   cursor: pointer;
-  background: radial-gradient(circle at 50% 38%, #ffd27a 0%, var(--flame) 45%, #e08a00 100%);
-  box-shadow: 0 0 0 0 var(--glow);
-  display: grid;
-  place-items: center;
-  transition: transform 160ms ease-out;
 }
-.bubble:active { transform: scale(0.94); }
-.bubble svg { width: 1.4rem; height: 1.4rem; fill: #1c1206; }
-.demo[data-state="listening"] .bubble { animation: ember 1.6s ease-in-out infinite; }
+.bubble canvas {
+  position: absolute;
+  left: 0;
+  top: -56px;
+  width: 80px;
+  height: 136px;
+  pointer-events: none;
+}
+.bubble:focus-visible { outline-offset: -8px; }
 
-@keyframes ember {
-  0%, 100% { box-shadow: 0 0 0 0.25rem var(--glow), 0 0 1.5rem 0.25rem rgba(255, 176, 32, 0.25); }
-  50% { box-shadow: 0 0 0 0.6rem var(--glow), 0 0 2.75rem 0.75rem rgba(255, 176, 32, 0.35); }
-}
 @keyframes blink { 50% { opacity: 0; } }
 
 .demo-note { color: var(--smoke); font-size: 0.875rem; margin: 0.75rem 0 0; padding-left: 1.1rem; }
@@ -222,6 +222,6 @@ a:hover { text-decoration-thickness: 2px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .field .caret, .demo[data-state="listening"] .bubble { animation: none; }
+  .field .caret { animation: none; }
   .field .word { transition: none; }
 }
