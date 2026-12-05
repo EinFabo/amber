@@ -583,8 +583,10 @@ its microphone). Also seen there: behind Android's first microphone dialog the s
 "Noch nicht erlaubt".
 Open for Fabi:
 - [ ] **The policy's web address.** The domain is bought (sayember.com, 2026-12-05; the policy
-      names support@sayember.com, forwarded by Cloudflare Email Routing). Once the policy is on
-      the site, set
+      names support@sayember.com, forwarded by Cloudflare Email Routing). The site is in
+      `website/` (landing EN/DE, /privacy/, /de/datenschutz/, /impressum/; the policy pages are
+      made from the raw texts by `tools/build_website.py`), for Cloudflare Pages with no build
+      step: output directory `website`. Once it is live, set
       `PrivacyPolicy.PRIVACY_URL` (`core/.../privacy/PrivacyPolicy.kt`, https only): the policy
       page in About then offers "Open on the web". The same address goes into the Console.
 - Built (item 18, 19, 20, 21, 23), to try on a phone: About → Privacy policy in English and

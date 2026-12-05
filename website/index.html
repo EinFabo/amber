@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>sayEmber: voice dictation for Android</title>
+<meta name="description" content="Tap the bubble, speak, and the text is in, in almost any app. Your voice stays on the phone unless you choose a server.">
+<link rel="canonical" href="https://sayember.com/">
+<link rel="alternate" hreflang="en" href="https://sayember.com/">
+<link rel="alternate" hreflang="de" href="https://sayember.com/de/">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/demo.js" defer></script>
+</head>
+<body>
+<div class="page">
+<header class="masthead">
+<a class="wordmark" href="/" aria-label="sayEmber, home">say<span>Ember</span></a>
+<nav><a href="/de/" hreflang="de" lang="de">Deutsch</a></nav>
+</header>
+<main>
+<section class="hero">
+  <h1>Tap the bubble, speak, the text is in.</h1>
+  <p class="lede">sayEmber writes what you say into the text field you are in, in almost any app on your Android phone. Your voice stays on the phone unless you choose a server.</p>
+  <figure class="demo" aria-label="A text field with sayEmber's amber bubble beside it; after a tap on the bubble the spoken sentence appears in the field.">
+    <div class="field" aria-hidden="true" data-placeholder="Message" data-text="Running ten minutes late, save me a seat by the window."></div>
+    <button class="bubble" type="button" aria-label="Show the dictation again"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15a3.5 3.5 0 0 0 3.5-3.5v-6a3.5 3.5 0 1 0-7 0v6A3.5 3.5 0 0 0 12 15Zm6-3.5a1 1 0 1 0-2 0 4 4 0 0 1-8 0 1 1 0 1 0-2 0 6 6 0 0 0 5 5.9V20H9a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2h-2v-2.6a6 6 0 0 0 5-5.9Z"/></svg></button>
+  </figure>
+  <p class="demo-note">The bubble appears when you tap into a text field. Tap it to start, tap it again when you are done.</p>
+</section>
+
+<section class="section">
+  <h2>You see where your voice went</h2>
+  <p>Every dictation carries one of four labels, so you always know who heard you.</p>
+  <ul class="routes">
+    <li class="phone"><b>On this phone</b><span>A speech model you download in the app. Nothing leaves the phone.</span></li>
+    <li class="android"><b>Android's speech recognition</b><span>No download. Where the phone cannot recognize speech itself, it may send your voice to its maker, and sayEmber says so.</span></li>
+    <li class="enclave"><b>Enclave</b><span>A protected server. sayEmber checks its hardware proof first and sends nothing if the check fails.</span></li>
+    <li class="cloud"><b>Cloud</b><span>A service or a server of your own, with your own API key.</span></li>
+  </ul>
+</section>
+
+<section class="section">
+  <h2>No account, no ads</h2>
+  <p>sayEmber has no account, no advertising and no analytics, and its developer runs no server it talks to. It needs the microphone, only while you dictate, and its accessibility service to find the text field and insert your words. Password fields are never read.</p>
+  <p>An optional cleanup fixes punctuation and filler words, with a style per app. It uses your own API key or your own server.</p>
+</section>
+
+<section class="section">
+  <h2>Get sayEmber</h2>
+  <p>Coming to Google Play. Until then, the latest version is on GitHub. It needs Android 9 or newer on a 64-bit ARM phone, in English or German.</p>
+  <div class="get">
+    <a class="button" href="https://github.com/EinFabo/amber/releases/latest">Download from GitHub</a>
+  </div>
+</section>
+</main>
+<footer class="footer">
+<a href="/privacy/">Privacy policy</a>
+<a href="/impressum/">Legal notice</a>
+<a href="mailto:support@sayember.com">support@sayember.com</a>
+<a href="https://github.com/EinFabo/amber">Source code</a>
+</footer>
+</div>
+</body>
+</html>

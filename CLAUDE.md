@@ -51,6 +51,7 @@ git submodule update --init --recursive   # whisper.cpp, sherpa-onnx in third_pa
 python3 -I tools/check_refs.py       # imports, R ids, manifest classes
 python3 -I tools/check_strings.py    # English and German alike, no English left in the screens
 python3 -I tools/check_listing.py    # the store listing: Play's limits, glossary words, "du", no " - "
+python3 -I tools/build_website.py --check  # sayember.com's pages match the privacy texts (without --check: rebuild)
 tools/build-tinfoil-aar.sh           # Tinfoil's verifier as an AAR; again whenever the script changes
 ./gradlew :app:lintDebug :app:assembleDebug
 tools/typecheck-android.sh           # non-Compose sources against real android-all

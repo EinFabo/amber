@@ -1,6 +1,7 @@
 <!-- The app shows this policy in its About page, from app/src/main/res/raw/privacy_policy.txt
      (English, the same words, the table as a list) and app/src/main/res/raw-de/privacy_policy.txt
-     (German). Change all three together. -->
+     (German). Change all three together; the website's pages are made from the two raw texts
+     (python3 -I tools/build_website.py). -->
 
 # Privacy policy
 
