@@ -66,6 +66,15 @@ class PrivacyPolicyTest {
     }
 
     @Test
+    fun `the web copy follows the phone's language`() {
+        assertEquals("https://sayember.com/de/datenschutz/", PrivacyPolicy.urlFor("de-DE"))
+        assertEquals("https://sayember.com/de/datenschutz/", PrivacyPolicy.urlFor("de"))
+        assertEquals("https://sayember.com/privacy/", PrivacyPolicy.urlFor("en-US"))
+        assertEquals("https://sayember.com/privacy/", PrivacyPolicy.urlFor("dsb"))
+        assertEquals("https://sayember.com/privacy/", PrivacyPolicy.webAddress(PrivacyPolicy.urlFor("fr-FR")))
+    }
+
+    @Test
     fun `the app's policy texts read as a title, sections with nothing left to fill in`() {
         // The raw resources of :app, in both languages: Markdown they do not use (bold, a table)
         // would show as stray marks on the phone.

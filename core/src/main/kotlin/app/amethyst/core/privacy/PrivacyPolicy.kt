@@ -20,10 +20,16 @@ sealed interface PolicyBlock {
 object PrivacyPolicy {
 
     /**
-     * Where the policy is published on the web; empty until it is on Fabi's own domain. Once
-     * set, About offers "Open on the web" beside the text in the app.
+     * Where the policy is published on the web (sayember.com, made from the same texts by
+     * tools/build_website.py), in English and German. About offers "Open on the web" beside the
+     * text in the app, in the phone's language ([urlFor]).
      */
-    const val PRIVACY_URL = ""
+    const val PRIVACY_URL = "https://sayember.com/privacy/"
+    const val PRIVACY_URL_DE = "https://sayember.com/de/datenschutz/"
+
+    /** The web copy in the language the app shows the policy in: German for "de", else English. */
+    fun urlFor(languageTag: String): String =
+        if (languageTag.lowercase().let { it == "de" || it.startsWith("de-") }) PRIVACY_URL_DE else PRIVACY_URL
 
     /** [url] if it is a page to open: set, and https. */
     fun webAddress(url: String = PRIVACY_URL): String? = url.trim().takeIf { it.startsWith("https://") }

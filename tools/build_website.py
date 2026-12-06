@@ -84,7 +84,7 @@ def shell(meta, body):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 {redirect}<title>{html.escape(meta["title"])}</title>
 <meta name="description" content="{html.escape(meta["description"])}">
-<link rel="canonical" href="{SITE}{meta["path"]}">
+{"" if meta["path"].endswith(".html") else f'<link rel="canonical" href="{SITE}{meta["path"]}">'}
 {alternates}<meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="/favicon.png" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -218,7 +218,10 @@ def main():
     check = "--check" in sys.argv[1:]
     stale = []
     for path, content in pages():
-        target = OUT / path.strip("/") / "index.html" if path != "/" else OUT / "index.html"
+        if path.endswith(".html"):
+            target = OUT / path.strip("/")
+        else:
+            target = OUT / path.strip("/") / "index.html" if path != "/" else OUT / "index.html"
         if check:
             if not target.exists() or target.read_text(encoding="utf-8") != content:
                 stale.append(str(target.relative_to(ROOT)))

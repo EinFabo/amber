@@ -61,7 +61,7 @@ fun PrivacyPolicyScreen(
     }
     val blocks = remember(current) { current?.let(PrivacyPolicy::parse) }
     SubPage(modifier, readable = true) {
-        PrivacyPolicy.webAddress()?.let { url ->
+        PrivacyPolicy.webAddress(PrivacyPolicy.urlFor(language))?.let { url ->
             GhostButton(stringResource(R.string.privacy_policy_web), { onOpenUrl(url) })
         }
         SectionCard(title = null) {

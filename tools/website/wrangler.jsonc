@@ -1,0 +1,17 @@
+// sayember.com: a Cloudflare Worker that only serves the static files in website/ (no code).
+// Deploy after a change: python3 -I tools/build_website.py && wrangler deploy -c tools/website/wrangler.jsonc
+{
+  "name": "sayember-website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "../../website",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "routes": [
+    { "pattern": "sayember.com", "custom_domain": true },
+    { "pattern": "www.sayember.com", "custom_domain": true }
+  ],
+  "workers_dev": false,
+  "observability": { "enabled": false }
+}

@@ -582,13 +582,14 @@ a dictation with a real voice on the A20e is still to try (the TTS voice from th
 its microphone). Also seen there: behind Android's first microphone dialog the step already says
 "Noch nicht erlaubt".
 Open for Fabi:
-- [ ] **The policy's web address.** The domain is bought (sayember.com, 2026-12-05; the policy
-      names support@sayember.com, forwarded by Cloudflare Email Routing). The site is in
-      `website/` (landing EN/DE, /privacy/, /de/datenschutz/, /impressum/; the policy pages are
-      made from the raw texts by `tools/build_website.py`), for Cloudflare Pages with no build
-      step: output directory `website`. Once it is live, set
-      `PrivacyPolicy.PRIVACY_URL` (`core/.../privacy/PrivacyPolicy.kt`, https only): the policy
-      page in About then offers "Open on the web". The same address goes into the Console.
+- [x] **The policy's web address.** sayember.com is live (2026-12-06): a Cloudflare Worker that
+      serves `website/` only (`tools/website/wrangler.jsonc`, custom domains sayember.com and
+      www.sayember.com; deploy with `python3 -I tools/build_website.py && wrangler deploy -c
+      tools/website/wrangler.jsonc`). `PrivacyPolicy.PRIVACY_URL` is
+      https://sayember.com/privacy/ and `PRIVACY_URL_DE` https://sayember.com/de/datenschutz/;
+      About offers "Open on the web" in the phone's language from the next version (0.36.2 has
+      no link yet). support@sayember.com forwards (tested by Fabi). To try on a phone: About →
+      Privacy policy → Open on the web, in English and German.
 - Built (item 18, 19, 20, 21, 23), to try on a phone: About → Privacy policy in English and
   German; the accessibility step and Home's consent dialog (a new "Inserts your dictation" row,
   the line under it only about what the service reads); the microphone step's line on where the
