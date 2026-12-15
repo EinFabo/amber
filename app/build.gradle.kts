@@ -39,8 +39,8 @@ android {
         applicationId = "com.embersay"
         minSdk = 28
         targetSdk = 36
-        versionCode = 78
-        versionName = "0.36.2"
+        versionCode = 79
+        versionName = "0.36.3"
 
         ndk {
             // Phones only. Every arm64 device is covered, and leaving out x86/armv7 keeps the

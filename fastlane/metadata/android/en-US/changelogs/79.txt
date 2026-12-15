@@ -1,0 +1,5 @@
+- No cleanup and As recognized go in at once, even on a bad network
+- If the server hangs, the text your phone prepared goes in right away
+- Cancelling while a model loads really cancels
+- Allow for notifications works again after you said no once
+- Every speech recognition has one name on every screen, and clearer texts throughout

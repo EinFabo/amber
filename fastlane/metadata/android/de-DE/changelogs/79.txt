@@ -1,0 +1,5 @@
+- Ohne Bereinigung und Wie erkannt kommen sofort an, auch bei schlechtem Netz
+- Hängt der Server, geht der Text, den dein Handy vorbereitet hat, sofort rein
+- Abbrechen, während ein Modell lädt, bricht wirklich ab
+- Erlauben für Benachrichtigungen klappt auch, wenn du einmal Nein gesagt hast
+- Jede Spracherkennung heißt überall gleich, und viele Texte sind klarer
