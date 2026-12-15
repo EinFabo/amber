@@ -80,7 +80,7 @@
     <string name="welcome_deep">Schritt für Schritt</string>
     <string name="welcome_skip">Einführung überspringen</string>
     <string name="welcome_ways">„Schnell einrichten“ wählt, was zu diesem Handy passt.</string>
-    <string name="welcome_downloads">Lädt jetzt ein Sprachmodell (%1$s) herunter, das bessere folgt im WLAN.</string>
+    <string name="welcome_downloads">Lädt jetzt ein Modell für die Spracherkennung (%1$s) herunter, das bessere folgt im WLAN.</string>
     <string name="welcome_every_app">In jeder App</string>
     <string name="welcome_every_app_note">Eine kleine Bubble schwebt über der App, in der du bist</string>
     <string name="welcome_private">Privat von Anfang an</string>
@@ -116,7 +116,7 @@
     <string name="bubble_step_title">Die Bubble</string>
     <string name="bubble_step_lead">Die Bubble schwebt am Rand des Bildschirms über anderen Apps.</string>
     <string name="bubble_step_typing">Nur mit Textfeld</string>
-    <string name="bubble_step_typing_note">Erscheint, wenn du in ein Feld schreibst</string>
+    <string name="bubble_step_typing_note">Erscheint, wenn du in ein Textfeld tippst</string>
     <string name="bubble_step_always">Immer</string>
     <string name="bubble_step_always_note">Bleibt in jeder App sichtbar</string>
     <string name="gesture_tap">Tippen</string>

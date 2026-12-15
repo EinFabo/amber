@@ -49,7 +49,7 @@
     <string name="fallback_less_private">%1$s ist weniger privat als %2$s und springt deshalb nicht ein. Das Diktat schlägt dann fehl.</string>
     <string name="fallback_ready">Vorab bereit</string>
     <string name="fallback_ready_subtitle">Das Handy springt schneller ein</string>
-    <string name="fallback_prepare">Beim Sprechen auf dem Handy vorbereiten</string>
+    <string name="fallback_prepare">Zusätzlich auf dem Handy erkennen</string>
     <string name="fallback_prepare_note">Braucht Prozessor und Akku, während du diktierst. Nur mit einem heruntergeladenen Modell.</string>
     <string name="fallback_prepare_on">Braucht der Server viel länger als sonst, nimmt sayEmber den Text vom Handy.</string>
     <string name="style_title">Stil</string>

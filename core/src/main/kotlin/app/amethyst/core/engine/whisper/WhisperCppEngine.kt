@@ -17,6 +17,8 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.concurrent.atomic.AtomicBoolean
@@ -107,9 +109,13 @@ class WhisperCppEngine(
             // The user's own words first, so the text before - which matters more - is what
             // whisper.cpp keeps of a prompt that is too long.
             val prompt = OwnWords.prompt(options.vocabularyHint, before).orEmpty()
+            // Loaded on its own first: whisper_jni.cpp clears the abort flag as each transcription
+            // begins, so a cancel during a cold load would be forgotten and the whole piece
+            // recognized anyway. Between the two, a cancel ends it here.
+            abortable { guarded("load") { runtime.ensureLoaded(modelPath) } }.getOrElse { return Result.failure(it) }
+            currentCoroutineContext().ensureActive()
             val (raw, heard) = abortable {
                 guarded("transcribe") {
-                    runtime.ensureLoaded(modelPath)
                     runtime.transcribe(
                         samples = part,
                         language = language,

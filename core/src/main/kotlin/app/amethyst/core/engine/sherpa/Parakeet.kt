@@ -17,6 +17,8 @@ import app.amethyst.core.text.Transcript
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -127,12 +129,11 @@ class ParakeetEngine(
         val texts = mutableListOf<String>()
         for (piece in pieces) {
             val part = if (pieces.size == 1) samples else samples.copyOfRange(piece.first, piece.last + 1)
-            val raw = withContext(compute) {
-                guarded {
-                    runtime.ensureLoaded(modelDir)
-                    runtime.transcribe(part)
-                }
-            }.getOrElse { return Result.failure(it) }
+            // Loaded on its own first: a cancel during a cold load ends it here, before a
+            // recognition that cannot be stopped once begun.
+            withContext(compute) { guarded { runtime.ensureLoaded(modelDir) } }.getOrElse { return Result.failure(it) }
+            currentCoroutineContext().ensureActive()
+            val raw = withContext(compute) { guarded { runtime.transcribe(part) } }.getOrElse { return Result.failure(it) }
             raw.trim().takeIf { it.isNotEmpty() }?.let(texts::add)
         }
         val text = ChunkedTranscription.join(texts)

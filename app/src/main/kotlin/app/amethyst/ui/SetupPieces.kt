@@ -259,22 +259,24 @@ fun AccessibilityConsentDialog(restricted: Boolean, onAgree: () -> Unit, onDismi
                     Text(stringResource(R.string.disclosure_title), style = MaterialTheme.typography.titleLarge, color = AmberPalette.Text)
                     Hint(stringResource(R.string.consent_intro))
                 }
-                DisclosureRows()
+                // In the introduction's order: what happens to it all first ([AccessibilityDisclosure]).
                 NothingStoredLine()
+                DisclosureRows()
                 FullDisclosure()
                 SwitchOnNote()
                 // About what may happen in Android's settings: next to the note on them, read before the button.
                 if (restricted) RestrictedSettingsNote(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp))
             }
-            Row(
+            // As the introduction's step: agreeing is the main button, full width, "Not now" under
+            // it - side by side, the German label wrapped on a narrow phone.
+            Column(
                 Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 8.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically,
+                    .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
+                PrimaryButton(stringResource(R.string.agree_and_open), onAgree, Modifier.fillMaxWidth())
                 GhostButton(stringResource(R.string.not_now), onDismiss, color = AmberPalette.Muted)
-                GhostButton(stringResource(R.string.agree_and_open), onAgree)
             }
         }
     }

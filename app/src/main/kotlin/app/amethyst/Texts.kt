@@ -394,8 +394,15 @@ object Texts {
         is EngineName.Own -> engineName(context, name.engine)
     }
 
-    /** A speech recognition's name: a preset's in the phone's language, a renamed or server one as it is. */
-    fun engineName(context: Context, engine: EngineConfig): String = catalog(context, engine.displayName)
+    /**
+     * A speech recognition's name, the same on every screen: one the introduction offers by the
+     * name it has there ("Whisper", "Android's speech recognition" - [RecognitionRows.name]),
+     * any other preset's in the phone's language, a renamed or server one as it is.
+     */
+    fun engineName(context: Context, engine: EngineConfig): String = when (val name = RecognitionRows.name(engine)) {
+        is EngineName.Own -> catalog(context, engine.displayName)
+        else -> engineName(context, name)
+    }
 
     /** [engineName] without its bracketed note: "Tinfoil (Enklave)" becomes "Tinfoil". */
     fun engineShortName(context: Context, engine: EngineConfig): String =

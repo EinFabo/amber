@@ -120,6 +120,23 @@ class ReadyFallbackTest {
     }
 
     @Test
+    fun `a server stuck in a blocking call gives way at the deadline, not when the call ends`() = kotlinx.coroutines.runBlocking {
+        val scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)
+        val started = System.nanoTime()
+        val outcome = ReadyFallback.race(
+            // As the enclave check's fetch on a bad network: blocking, deaf to a cancel.
+            { kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Thread.sleep(3_000); serverText } },
+            CompletableDeferred(localText),
+            200,
+            recoverable,
+            serverScope = scope,
+        )
+        val tookMs = (System.nanoTime() - started) / 1_000_000
+        assertIs<ReadyFallback.Outcome.Local>(outcome)
+        assertTrue(tookMs < 1_500, "the phone's text went in after $tookMs ms")
+    }
+
+    @Test
     fun `a hanging server gives way at the deadline`() = runTest {
         var cancelled = false
         val outcome = ReadyFallback.race(

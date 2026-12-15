@@ -111,7 +111,7 @@ writing style per app. Claude is the one exception: it cleans up only, in Anthro
 Messages API, with the same prompt and checks. What differs lives in a provider catalog (`ServerProviders`): the
 models each one offers, their prices for the cost estimate, and whether the address is fixed.
 Known providers get pickers; an own server gets free fields, and `http://` works there for
-addresses in your own network only. An own server that is an sayEmber PC or sayEmber Server lists
+addresses in your own network only. An own server that is a sayEmber PC or sayEmber Server lists
 its models itself (`GET /v1/models` with an `amber` object), and gets pickers too; the list is
 kept on the phone, so it also works offline. When the list says it takes Ogg Opus
 (`amber.audio`), recordings go up compressed - about a seventh to a tenth of the WAV, encoded
@@ -314,7 +314,7 @@ commit is the check across machines.
 
 ## Updates
 
-An sayEmber from a GitHub release asks GitHub at most once a day, when its screen opens or its
+A sayEmber from a GitHub release asks GitHub at most once a day, when its screen opens or its
 accessibility service starts, whether a newer release is out: one request for
 `https://api.github.com/repos/EinFabo/amber/releases/latest`, without an account or any ID.
 GitHub sees the IP address, that sayEmber asks, and its version - nothing else is sent. A check

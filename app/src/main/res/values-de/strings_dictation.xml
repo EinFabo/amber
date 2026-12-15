@@ -4,7 +4,7 @@
     <string name="dictation_mic_not_opened">Mikrofon nicht geöffnet. Tippe noch einmal auf die Bubble.</string>
     <string name="dictation_no_field">Kein Textfeld. Tippe zuerst in eines.</string>
     <string name="dictation_not_inserted_here">Hier nicht eingefügt. Halte die Bubble: „Letztes kopieren“.</string>
-    <string name="dictation_scratched">Gestrichen, nichts eingefügt</string>
+    <string name="dictation_scratched">Verworfen. Nichts eingefügt.</string>
     <string name="dictation_copied">Letztes Diktat kopiert</string>
     <string name="dictation_no_engine">Keine Spracherkennung gewählt. Wähle eine in den Einstellungen.</string>
     <string name="dictation_timed_out">Zeit abgelaufen. Das Diktat wurde abgebrochen.</string>
@@ -12,7 +12,7 @@
     <string name="dictation_too_short">Zu kurz. Sprich etwas länger.</string>
     <string name="dictation_nothing_heard">Nichts gehört. Versuche es näher am Handy.</string>
     <string name="dictation_nothing_heard_kept">Nichts gehört. Sprich näher am Handy oder wähle „Nochmal versuchen“.</string>
-    <string name="dictation_mic_taken_sent">Eine andere App braucht das Mikrofon. Das Gesagte zählt trotzdem.</string>
+    <string name="dictation_mic_taken_sent">Eine andere App hat das Mikrofon übernommen. Gesagtes bis dahin zählt.</string>
     <string name="dictation_mic_lost_sent">Mikrofon unterbrochen. Das bis dahin Gesagte zählt.</string>
     <string name="dictation_call_ended_sent">Ein Anruf hat die Aufnahme beendet. Das bis dahin Gesagte zählt.</string>
     <string name="dictation_call_ended">Ein Anruf hat die Aufnahme beendet.</string>
@@ -35,14 +35,14 @@
     <string name="capture_no_16khz">Das Mikrofon unterstützt keine 16&#160;kHz.</string>
     <string name="capture_not_opened">Das Mikrofon ließ sich nicht öffnen.</string>
     <string name="capture_busy">Das Mikrofon ist belegt oder nicht erlaubt.</string>
-    <string name="capture_refused">Das System hat die Aufnahme verweigert.</string>
+    <string name="capture_refused">Android hat die Aufnahme verweigert.</string>
     <string name="capture_interrupted">Das Mikrofon wurde unterbrochen.</string>
 
     <string name="slot_downloading">Wird heruntergeladen</string>
     <string name="slot_copying">Wird kopiert</string>
     <string name="quick_try_again">Nochmal versuchen</string>
     <string name="toast_try_again">%1$s. Halte die Bubble: „Nochmal versuchen“.</string>
-    <string name="toast_key_rejected_try_again">%1$s lehnt den Schlüssel ab. Ersetze ihn, versuche es nochmal.</string>
+    <string name="toast_key_rejected_try_again">%1$s lehnt den Schlüssel ab. Ersetze ihn und versuch es nochmal.</string>
     <string name="toast_timed_out_try_again">Zeit abgelaufen. Halte die Bubble: „Nochmal versuchen“.</string>
     <string name="toast_get_language_pack">Das Sprachpaket fehlt. Öffne sayEmber, um es zu holen.</string>
     <string name="quick_too_late">Zu spät, das Diktat ist schon fertig.</string>
@@ -73,7 +73,7 @@
     <string name="quick_off_command">Nicht bei einem Sprachbefehl</string>
     <string name="quick_off_cannot_pause">Diese Spracherkennung kann nicht pausieren</string>
     <string name="toast_unexpected">Etwas ist schiefgegangen. Details stehen in der Diagnose.</string>
-    <string name="toast_recording_not_recovered">Die Aufnahme ließ sich nicht öffnen. Sie ist gelöscht.</string>
+    <string name="toast_recording_not_recovered">Die Aufnahme ließ sich nicht öffnen und wurde gelöscht.</string>
     <string name="toast_unexpected_try_again">Etwas ist schiefgegangen. Halte die Bubble: „Nochmal versuchen“.</string>
     <string name="toast_on_clipboard">Nicht eingefügt. Der Text ist in der Zwischenablage.</string>
     <string name="toast_may_arrive">Kommt vielleicht noch. Sonst halte die Bubble: „Letztes kopieren“.</string>

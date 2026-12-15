@@ -53,6 +53,7 @@ import app.amethyst.core.commands.VoiceCommands
 import app.amethyst.core.dictation.Anonymize
 import app.amethyst.core.dictation.BubbleTap
 import app.amethyst.core.dictation.CancelledRun
+import app.amethyst.core.dictation.CleanupRace
 import app.amethyst.core.dictation.KeptDictation
 import app.amethyst.core.dictation.RecordingSpool
 import app.amethyst.core.dictation.NotInserted
@@ -126,9 +127,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Drives one dictation from tap to inserted text.
@@ -1771,7 +1770,9 @@ class DictationController(
                 }
             } catch (e: CancellationException) {
                 throw e
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
+                // An OutOfMemoryError copying the samples on a small phone included: the phone's
+                // text failed, and the server's answer still counts ([ReadyFallback.race]).
                 Result.failure(e)
             }.also {
                 localOk.set(it.isSuccess)
@@ -1780,9 +1781,15 @@ class DictationController(
         }
         val deadlineMs = ReadyFallback.deadlineMs(expectedServerMs)
         try {
-            val outcome = ReadyFallback.race({ engine.transcribe(captured.audio, options) }, local, deadlineMs) {
-                Fallback.recoverable(it, engine.capabilities.trustLevel, graph.settings.value.fallback.mode)
-            }
+            // The server's request in the prepared work's scope too: once the phone's text wins,
+            // the run goes on without waiting for a request stuck in the enclave check.
+            val outcome = ReadyFallback.race(
+                { engine.transcribe(captured.audio, options) },
+                local,
+                deadlineMs,
+                { Fallback.recoverable(it, engine.capabilities.trustLevel, graph.settings.value.fallback.mode) },
+                serverScope = ready.work,
+            )
             val readyAfter = localDoneAt.get().takeIf { it > 0 }?.let { at ->
                 val text = if (localOk.get()) "ready" else "failed"
                 "$text ${ms(at - stoppedAt)} after stop"
@@ -2102,26 +2109,19 @@ class DictationController(
             trace?.cleanup = "cleanup skipped: the run's time limit is near (${cleanup.model})"
             return transcript.copy(cleanupMiss = CleanupMiss.NO_ANSWER)
         }
-        val result = withTimeoutOrNull(budgetMs) {
-            coroutineScope {
-                val work = async {
-                    cleanup.clean(
-                        transcript.text,
-                        style,
-                        instruction = profile?.instruction,
-                        generalInstruction = settings.cleanupInstruction,
-                        language = language,
-                    ) { done -> wait?.report(WaitProgress.Step.CLEANUP, done) }
-                }
-                // "As recognized" from the quick menu wins over a cleanup still on its way.
-                select {
-                    work.onAwait { it }
-                    skip.onAwait {
-                        work.cancel()
-                        null
-                    }
-                }
-            }
+        // "As recognized" from the quick menu and the time limit win over a cleanup still on its
+        // way - at that moment, not once the cleanup has ended: one stuck in the enclave check
+        // on a bad network does not end on a cancel ([CleanupRace]). The ring is this run's: a
+        // cleanup left behind must not fill a later run's.
+        val ring = wait
+        val result = CleanupRace.run(graph.appScope, budgetMs, skip) {
+            cleanup.clean(
+                transcript.text,
+                style,
+                instruction = profile?.instruction,
+                generalInstruction = settings.cleanupInstruction,
+                language = language,
+            ) { done -> ring?.report(WaitProgress.Step.CLEANUP, done) }
         }
         if (result == null) {
             trace?.cleanup = when {

@@ -43,7 +43,7 @@
     <string name="history_recent">Letzte Diktate</string>
     <string name="history_empty">Noch keine Diktate</string>
     <string name="history_empty_note">Was du diktierst, steht hier %1$s lang.</string>
-    <string name="history_failed">Ein Diktat, das nicht klappte</string>
+    <string name="history_failed">Fehlgeschlagenes Diktat</string>
     <string name="history_failed_note">Die Aufnahme ist noch ein paar Minuten da. Mit „Nochmal versuchen“ erscheinen die Wörter hier.</string>
     <string name="history_delete_all">Alle löschen</string>
     <string name="history_delete_title">Alle Diktate löschen?</string>

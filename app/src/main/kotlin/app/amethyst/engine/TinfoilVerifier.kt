@@ -6,12 +6,12 @@ import app.amethyst.core.privacy.AttestationFailure
 import app.amethyst.core.privacy.AttestationResult
 import app.amethyst.core.privacy.AttestationVerifier
 import app.amethyst.core.privacy.EnclaveProof
+import app.amethyst.core.net.SharedFetch
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.int
@@ -27,6 +27,7 @@ import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 
 /**
@@ -49,8 +50,18 @@ class TinfoilVerifier(
     private val clock: () -> Long = System::currentTimeMillis,
 ) : AttestationVerifier {
 
-    private val mutex = Mutex()
-    private val proofs = HashMap<String, EnclaveProof>()
+    /** Written by a fetch on its own thread, read by every caller. */
+    private val proofs = ConcurrentHashMap<String, EnclaveProof>()
+
+    /**
+     * One check per host at a time, shared by everyone who asks meanwhile, in a scope of its
+     * own: its fetch blocks and does not end on a cancel, so a dictation that gives up - "As
+     * recognized", its time limit, a text prepared on the phone - goes on without it ([SharedFetch]).
+     */
+    private val checks = SharedFetch<String, AttestationResult>(CoroutineScope(SupervisorJob() + Dispatchers.IO))
+
+    /** The Go verifier checks one document at a time. */
+    private val verifierLock = Any()
 
     private val _last = MutableStateFlow<AttestationResult?>(null)
 
@@ -71,15 +82,17 @@ class TinfoilVerifier(
     /** Built on first use: loading the Go library is not free, and most users never need it. */
     private val verifier by lazy { Mobile.newVerifier("") }
 
-    override suspend fun verify(baseUrl: String, forceFresh: Boolean): AttestationResult = mutex.withLock {
-        val host = EnginePresets.hostOf(baseUrl) ?: return@withLock failed("Not a valid address: $baseUrl", AttestationFailure.InvalidAddress)
+    override suspend fun verify(baseUrl: String, forceFresh: Boolean): AttestationResult {
+        val host = EnginePresets.hostOf(baseUrl) ?: return failed("Not a valid address: $baseUrl", AttestationFailure.InvalidAddress)
         val repo = EnginePresets.ENCLAVE_REPOS[host]
-            ?: return@withLock failed("For $host it is not known which repository the enclave must come from.", AttestationFailure.UnknownEnclave(host))
+            ?: return failed("For $host it is not known which repository the enclave must come from.", AttestationFailure.UnknownEnclave(host))
 
         proofs[host]?.takeIf { !forceFresh && it.isFresh(clock()) }?.let { cached ->
-            return@withLock AttestationResult(true, summary(cached), cached)
+            return AttestationResult(true, summary(cached), cached)
         }
-        withContext(Dispatchers.IO) { verifyNow(host, repo) }.also { _last.value = it }
+        // A check under way is joined, a fresh one asked for after a key mismatch included: it
+        // began after the mismatch was seen, or is about to bring the new key anyway.
+        return checks.get(host) { verifyNow(host, repo).also { _last.value = it } }
     }
 
     private fun verifyNow(host: String, repo: String): AttestationResult {
@@ -90,7 +103,8 @@ class TinfoilVerifier(
             val fetched = clock()
             note("Fetched attestation from $host: ${document.size / 1024} KB in ${fetched - started} ms")
 
-            val proof = parse(host, Json.parseToJsonElement(verifier.verify(document, nonce, repo)).jsonObject)
+            val verdict = synchronized(verifierLock) { verifier.verify(document, nonce, repo) }
+            val proof = parse(host, Json.parseToJsonElement(verdict).jsonObject)
             proofs[host] = proof
             note(
                 "Verified in ${clock() - fetched} ms: ${summary(proof)}, TLS ${shortHex(proof.tlsKeySha256Hex)}, " +

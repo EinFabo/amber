@@ -21,6 +21,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.edit
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
@@ -206,8 +207,27 @@ class MainActivity : ComponentActivity() {
             refreshSetup()
         }
 
+    /** When Android's notification question went out, and whether it had a reason to give then - as for the microphone. */
+    private var notificationsAskedAt: Long? = null
+    private var notificationsRationaleBefore: Boolean? = null
+
     private val requestNotifications =
-        registerForActivityResult(ActivityResultContracts.RequestPermission()) { refreshSetup() }
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            // Android stops asking for notifications as it does for the microphone, and a tap
+            // on "Allow" then did nothing at all: read the same way ([MicrophoneAsk]), the next
+            // "Allow" - or this one, with no question shown - opens Amber's notification settings.
+            val elapsed = notificationsAskedAt?.let { SystemClock.elapsedRealtime() - it }
+            val before = notificationsRationaleBefore
+            notificationsAskedAt = null
+            notificationsRationaleBefore = null
+            // Asked only from Android 13 on, where the permission exists.
+            val rationale = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+                shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+            val answer = MicrophoneAsk.answer(granted, before, rationale, elapsed)
+            getSharedPreferences(MIC_PREFS, MODE_PRIVATE).edit { putBoolean(KEY_NOTIFICATIONS_REFUSED, answer.blocked) }
+            if (answer.opensAppInfo) openNotificationSettings()
+            refreshSetup()
+        }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -265,11 +285,7 @@ class MainActivity : ComponentActivity() {
                         setup = setupState.collectAsStateWithLifecycle().value,
                         actions = SetupActions(
                             requestMicrophone = ::askForMicrophone,
-                            requestNotifications = {
-                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                                    requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
-                                }
-                            },
+                            requestNotifications = ::askForNotifications,
                             openAccessibility = ::openAccessibility,
                             openAccessibilityList = ::openAccessibilityList,
                             openAppInfo = { Setup.openAppSettings(this) },
@@ -380,6 +396,35 @@ class MainActivity : ComponentActivity() {
         }
     }
 
+    /**
+     * "Allow" for notifications: Android's question while Android still asks; once it has
+     * stopped, Amber's notification settings, where they can still be switched on.
+     */
+    private fun askForNotifications() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return
+        val blocked = getSharedPreferences(MIC_PREFS, MODE_PRIVATE).getBoolean(KEY_NOTIFICATIONS_REFUSED, false)
+        val rationale = shouldShowRequestPermissionRationale(Manifest.permission.POST_NOTIFICATIONS)
+        when (MicrophoneAsk.way(blocked, rationale)) {
+            MicrophoneWay.ASK -> {
+                notificationsAskedAt = SystemClock.elapsedRealtime()
+                notificationsRationaleBefore = rationale
+                requestNotifications.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+            MicrophoneWay.APP_INFO -> openNotificationSettings()
+        }
+    }
+
+    /** Amber's own notification settings; the app info where a phone has no such page. */
+    private fun openNotificationSettings() {
+        val opened = runCatching {
+            startActivity(
+                Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                    .putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+            )
+        }.isSuccess
+        if (!opened) Setup.openAppSettings(this)
+    }
+
     /** To the battery list, watched while the user is there; back to Amber once Amber is exempt. */
     private fun openBattery() {
         val back = AmethystApp.graph(this).returnToAmber
@@ -445,6 +490,9 @@ class MainActivity : ComponentActivity() {
         private const val KEY_THEME = "theme"
         private const val MIC_PREFS = "microphone"
         private const val KEY_MIC_REFUSED = "blocked"
+
+        /** Kept beside the microphone's: whether Android has stopped asking for notifications. */
+        private const val KEY_NOTIFICATIONS_REFUSED = "notifications_blocked"
 
         /** Behind a three-button navigation bar, as androidx.activity's own defaults. */
         private val NAV_SCRIM_LIGHT = Color.argb(0xE6, 0xFF, 0xFF, 0xFF)

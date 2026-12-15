@@ -13,7 +13,7 @@
     <string name="trust_cloud">Cloud</string>
     <string name="trust_place_on_device">Deine Stimme verlässt das Handy nicht.</string>
     <string name="trust_place_enclave">Wird erst gesendet, wenn der Code der Enklave geprüft ist.</string>
-    <string name="trust_place_cloud">Geht an einen Server, ohne weitere Garantie.</string>
+    <string name="trust_place_cloud">Geht an einen Server, ohne besonderen Schutz deiner Privatsphäre.</string>
     <string name="learn_more">Mehr erfahren</string>
     <string name="expanded">Ausgeklappt</string>
     <string name="collapsed">Eingeklappt</string>

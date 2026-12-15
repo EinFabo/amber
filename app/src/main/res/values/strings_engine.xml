@@ -4,14 +4,14 @@
     <string name="engine_use_active">Use this speech recognition</string>
     <string name="engine_configuration">About this speech recognition</string>
     <string name="engine_android_note">Uses Android\'s speech recognition. Which languages work offline depends on the phone\'s settings.</string>
-    <string name="engine_android_cloud">Android\'s speech recognition may send your voice to its servers, so these dictations are marked as cloud. Parakeet and Whisper run entirely on this phone.</string>
+    <string name="engine_android_cloud">Android\'s speech recognition doesn\'t work offline on this phone. It may send your voice to its servers, so these dictations are marked as cloud. Parakeet and Whisper run entirely on this phone.</string>
     <string name="engine_languages">Languages</string>
     <string name="engine_whisper_languages">The languages you dictate in. With several, Whisper detects the language of each dictation. With one, everything is written in that language and other languages are translated.</string>
     <string name="engine_connection">Connection</string>
     <string name="engine_connection_subtitle">Any server compatible with OpenAI\'s transcription API, such as Speaches, LocalAI or whisper.cpp\'s server</string>
     <string name="engine_other_address">Other address</string>
     <string name="engine_address">Address</string>
-    <string name="engine_address_hint">For example https://speech.example.com, with or without /v1. Use http:// only on your own network. An sayEmber PC address that includes its key is split into address and key.</string>
+    <string name="engine_address_hint">For example https://speech.example.com, with or without /v1. Use http:// only on your own network. A sayEmber PC address that includes its key is split into address and key.</string>
     <string name="engine_models_below">%1$s. Its models are listed below.</string>
     <string name="engine_speech_model">Speech model</string>
     <string name="engine_api_key">API key</string>

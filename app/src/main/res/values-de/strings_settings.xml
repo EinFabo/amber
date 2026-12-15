@@ -76,7 +76,7 @@
     <string name="bubble_opacity">Deckkraft in Ruhe</string>
     <string name="percent">%1$d&#160;%%</string>
     <string name="bubble_only_field">Nur mit Textfeld</string>
-    <string name="bubble_only_field_note">Erscheint, wenn du in ein Feld tippst</string>
+    <string name="bubble_only_field_note">Erscheint, wenn du in ein Textfeld tippst</string>
     <string name="bubble_everywhere_commands">Auch ohne Textfeld, für Sprachbefehle</string>
     <string name="bubble_everywhere_commands_note">Damit „öffne WhatsApp“ überall geht - die Bubble bleibt dann sichtbar</string>
     <string name="bubble_vibrate">Vibrieren</string>

@@ -3,9 +3,9 @@
     <string name="cleanup_who">Cleanup model</string>
     <string name="cleanup_who_subtitle">Fixes the recognized text before it\'s inserted</string>
     <string name="cleanup_off_note">Text is inserted as recognized</string>
-    <string name="cleanup_addition">Your instruction</string>
+    <string name="cleanup_addition">Own instruction</string>
     <string name="cleanup_addition_subtitle">For every app, added before each app\'s own instruction</string>
-    <string name="cleanup_addition_label">Instruction (optional)</string>
+    <string name="cleanup_addition_label">Own instruction (optional)</string>
     <string name="cleanup_addition_placeholder">For example: write numbers as digits</string>
     <string name="char_count">%1$d / %2$d</string>
     <string name="cleanup_view_prompt">View system prompt</string>
@@ -18,7 +18,7 @@
     <string name="cleanup_ready">ready</string>
     <string name="cleanup_needs_key">needs an API key</string>
     <string name="cleanup_add_server">Add your own server</string>
-    <string name="cleanup_add_server_note">An sayEmber PC, Ollama, LM Studio, OpenRouter…</string>
+    <string name="cleanup_add_server_note">sayEmber PC, Ollama, LM Studio, OpenRouter…</string>
     <string name="cleanup_sheet_tinfoil">A protected server (enclave). The text is cleaned up there and not stored.</string>
     <string name="cleanup_sheet_cloud">The recognized text is sent to %1$s for the cleanup.</string>
     <string name="cleanup_sheet_own">Your own server at %1$s cleans up the text.</string>
@@ -38,7 +38,7 @@
     <string name="cleanup_testing">Testing the key…</string>
     <string name="cleanup_asking">Loading the server\'s models…</string>
     <string name="cleanup_use_anyway">Use anyway</string>
-    <string name="cleanup_address_example">For example https://openrouter.ai/api/v1. An sayEmber PC, Ollama or LM Studio on your own network also works.</string>
+    <string name="cleanup_address_example">For example https://openrouter.ai/api/v1. sayEmber PC, Ollama or LM Studio on your own network also works.</string>
     <string name="cleanup_model_example">The model name the server uses, for example llama3.2.</string>
     <string name="cleanup_edit_server">Edit server</string>
     <string name="fallback_who">Fallback</string>
@@ -54,7 +54,7 @@
     <string name="fallback_prepare_on">If the server is much slower than usual, sayEmber uses the text from the phone.</string>
     <string name="style_title">Style</string>
     <string name="style_subtitle">How the text reads in %1$s</string>
-    <string name="style_instruction">Instruction for this app (optional)</string>
+    <string name="style_instruction">Own instruction (optional)</string>
     <string name="style_instruction_placeholder">For example: use “du”, sign with my first name</string>
     <string name="style_cleanup_subtitle">The cleanup model used in %1$s</string>
     <string name="style_default">Default</string>

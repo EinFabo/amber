@@ -6,6 +6,7 @@ import app.amethyst.core.settings.EngineConfig
 import app.amethyst.core.settings.FallbackMode
 import app.amethyst.core.settings.FallbackSettings
 import app.amethyst.core.text.Transcript
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -77,14 +78,20 @@ object ReadyFallback {
      * takes the local text, and so does a server that has not answered [deadlineMs] after the
      * start once the local text is there. A local text that failed leaves the server to finish.
      * The server request is cancelled when the local text wins; [local] is left to the caller.
+     *
+     * [serverScope], when given, runs the server request instead of this call: the local text
+     * then goes in the moment it wins, not once the request has ended - which a request stuck
+     * in a blocking call (the enclave check's fetch) does only at its own timeout. The request
+     * is cancelled all the same, and nobody waits for it.
      */
     suspend fun race(
         server: suspend () -> Result<Transcript>,
         local: Deferred<Result<Transcript>>,
         deadlineMs: Long,
         recoverable: (Throwable?) -> SttFailure?,
+        serverScope: CoroutineScope? = null,
     ): Outcome = coroutineScope {
-        val answer = async { server() }
+        val answer = (serverScope ?: this).async { server() }
         val timer = async { delay(deadlineMs) }
         var prepared: Result<Transcript>? = null
         var pastDeadline = false
