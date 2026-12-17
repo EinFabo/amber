@@ -1,0 +1,5 @@
+- New look: settings as in Android itself, each row on its own, plain icons
+- Settings sorted anew: Dictation, Recording and bubble, sayEmber
+- Large page titles, a warmer dark, headings in plain case
+- New icons for the cleanup and for Settings
+- Statistics shows every day of the week clearly

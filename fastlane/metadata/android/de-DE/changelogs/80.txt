@@ -1,0 +1,5 @@
+- Neues Aussehen: Einstellungen wie in Android selbst, jede Zeile für sich, schlichte Symbole
+- Einstellungen neu sortiert: Diktieren, Aufnahme und Bubble, sayEmber
+- Großer Seitentitel, wärmeres Dunkel, Überschriften in normaler Schrift
+- Neues Symbol für die Bereinigung und für die Einstellungen
+- In der Statistik sind alle Tage der Woche gut zu sehen
