@@ -131,7 +131,7 @@ fun AppStylesScreen(
         ) {
             // Styles need a cleanup: a way to one, rather than a sentence saying where it is.
             if (settings.cleanup == null) {
-                NavRow(stringResource(R.string.styles_choose_cleanup), summary = null, icon = AmberIcons.AutoFix, onClick = onOpenCleanup)
+                NavRow(stringResource(R.string.styles_choose_cleanup), summary = null, icon = AmberIcons.Cleanup, onClick = onOpenCleanup)
                 RowDivider()
             }
             rows.forEach { row ->
@@ -313,8 +313,8 @@ internal fun AppPickerDialog(
 @Composable
 private fun GroupLabel(text: String) {
     Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelSmall,
+        text,
+        style = MaterialTheme.typography.titleSmall,
         color = AmberPalette.Muted,
         modifier = Modifier.padding(top = 8.dp, bottom = 4.dp),
     )

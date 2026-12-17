@@ -21,7 +21,8 @@
     <string name="privacy_policy_unreadable">The privacy policy couldn\'t be read. It\'s also at github.com/EinFabo/amber, in docs/PRIVACY.md.</string>
     <string name="settings_introduction">Show the introduction again</string>
     <string name="settings_introduction_summary">The setup steps, with your current choices</string>
-    <string name="settings_group_per_app">Per app</string>
+    <string name="settings_group_dictation">Dictation</string>
+    <string name="settings_group_input">Recording and bubble</string>
     <string name="settings_appearance">Appearance</string>
     <string name="settings_about">About sayEmber</string>
     <string name="theme_system">Like the phone</string>

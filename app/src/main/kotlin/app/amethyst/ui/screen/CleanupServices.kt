@@ -284,7 +284,7 @@ private fun ServiceLine(row: ServiceRow, inUse: CleanupChoice?, onClick: () -> U
             // The one in use says its model; the others how far they are from being used.
             if (chosen != null) {
                 val model = row.provider.cleanupModel(chosen.model)
-                Hint(model?.label ?: chosen.model, AmberPalette.Primary)
+                Hint(model?.label ?: chosen.model, AmberPalette.Text)
                 // What the model is like and costs, so the choice reads without opening the sheet.
                 model?.note?.takeIf { it.isNotBlank() }?.let { Hint(catalog(it)) }
                 if (ready) TrustBadge(row.trust()) else Hint(row.stateWords(), AmberPalette.Error)

@@ -4,6 +4,7 @@ import app.amethyst.core.settings.AmethystSettings
 import app.amethyst.core.settings.Features
 import app.amethyst.core.settings.SettingsCodec
 import app.amethyst.core.settings.SettingsGroupKind
+import app.amethyst.core.settings.SettingsGroupRows
 import app.amethyst.core.settings.SettingsItem
 import app.amethyst.core.settings.SettingsLayout
 import app.amethyst.core.settings.ThemeMode
@@ -53,22 +54,23 @@ class SettingsLayoutTest {
     fun `every page is a row of its own, in the order people look for them`() {
         assertEquals(
             listOf(
-                SettingsGroupKind.MAIN to listOf(
+                SettingsGroupKind.DICTATION to listOf(
                     SettingsItem.RECOGNITION, SettingsItem.CLEANUP, SettingsItem.OWN_WORDS, SettingsItem.INSERTING,
-                    SettingsItem.RECORDING, SettingsItem.BUBBLE, SettingsItem.PRIVACY,
                 ),
-                SettingsGroupKind.PER_APP to listOf(SettingsItem.APP_STYLES),
-                SettingsGroupKind.AMBER to listOf(SettingsItem.RELIABILITY, SettingsItem.APPEARANCE, SettingsItem.ABOUT),
+                SettingsGroupKind.INPUT to listOf(SettingsItem.RECORDING, SettingsItem.BUBBLE, SettingsItem.APP_STYLES),
+                SettingsGroupKind.AMBER to listOf(
+                    SettingsItem.PRIVACY, SettingsItem.RELIABILITY, SettingsItem.APPEARANCE, SettingsItem.ABOUT,
+                ),
             ),
             SettingsLayout.groups(voiceCommands = false).map { it.kind to it.items },
         )
     }
 
     @Test
-    fun `voice commands show only with the feature, last in the main group`() {
+    fun `voice commands show only with the feature, last in the input group`() {
         assertFalse(SettingsLayout.shows(SettingsItem.VOICE_COMMANDS, voiceCommands = false))
         assertTrue(SettingsLayout.shows(SettingsItem.VOICE_COMMANDS, voiceCommands = true))
-        val main = SettingsLayout.groups(voiceCommands = true).first { it.kind == SettingsGroupKind.MAIN }
+        val main = SettingsLayout.groups(voiceCommands = true).first { it.kind == SettingsGroupKind.INPUT }
         assertEquals(SettingsItem.VOICE_COMMANDS, main.items.last())
         assertEquals(Features.VOICE_COMMANDS, SettingsLayout.shows(SettingsItem.VOICE_COMMANDS))
     }
@@ -83,8 +85,7 @@ class SettingsLayoutTest {
 
     @Test
     fun `a group of one row has no heading over it`() {
-        val groups = SettingsLayout.groups(voiceCommands = false).associateBy { it.kind }
-        assertFalse(groups.getValue(SettingsGroupKind.PER_APP).labeled)
-        assertTrue(groups.getValue(SettingsGroupKind.AMBER).labeled)
+        assertFalse(SettingsGroupRows(SettingsGroupKind.INPUT, listOf(SettingsItem.APP_STYLES)).labeled)
+        assertTrue(SettingsLayout.groups(voiceCommands = false).all { it.labeled })
     }
 }

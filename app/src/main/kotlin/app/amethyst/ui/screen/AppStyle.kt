@@ -137,7 +137,7 @@ fun AppStyleScreen(
                 stringResource(R.string.settings_cleanup),
                 words(SettingsSummaries.appCleanup(settings, own)),
                 Modifier.foldState(cleanupOpen),
-                icon = AmberIcons.AutoFix,
+                icon = AmberIcons.Cleanup,
                 trailing = { ExpandChevron(cleanupOpen) },
             ) { cleanupOpen = !cleanupOpen }
             // What is in the way stays in sight while the choice is folded.

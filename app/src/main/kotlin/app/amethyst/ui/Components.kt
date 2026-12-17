@@ -194,18 +194,21 @@ fun IconAction(
 /** An [IconAction]'s size: the smallest a finger hits reliably, the glyph inside as small as ever. */
 val ICON_ACTION_SIZE = 48.dp
 
-/** Gear for "settings", drawn as a ring with teeth so no icon library is needed. */
+/**
+ * "Settings" as two sliders - a line each with its knob - drawn so no icon library is needed.
+ * (A hand-drawn gear came out as a sun.)
+ */
 val GearGlyph: androidx.compose.ui.graphics.drawscope.DrawScope.(Color) -> Unit = { color ->
-    val stroke = 1.6.dp.toPx()
-    val r = size.minDimension / 2
-    drawCircle(color, radius = r * 0.3f, style = Stroke(stroke))
-    for (i in 0 until 8) {
-        val angle = Math.toRadians(i * 45.0)
-        val inner = Offset(center.x + (r * 0.6f) * kotlin.math.cos(angle).toFloat(), center.y + (r * 0.6f) * kotlin.math.sin(angle).toFloat())
-        val outer = Offset(center.x + (r * 0.9f) * kotlin.math.cos(angle).toFloat(), center.y + (r * 0.9f) * kotlin.math.sin(angle).toFloat())
-        drawLine(color, inner, outer, stroke * 1.4f, cap = StrokeCap.Round)
+    val stroke = 1.8.dp.toPx()
+    val knob = size.width * 0.13f
+    fun slider(y: Float, at: Float) {
+        val x = size.width * at
+        drawLine(color, Offset(size.width * 0.08f, y), Offset(x - knob, y), stroke, cap = StrokeCap.Round)
+        drawLine(color, Offset(x + knob, y), Offset(size.width * 0.92f, y), stroke, cap = StrokeCap.Round)
+        drawCircle(color, radius = knob, center = Offset(x, y), style = Stroke(stroke))
     }
-    drawCircle(color, radius = r * 0.62f, style = Stroke(stroke))
+    slider(size.height * 0.3f, 0.64f)
+    slider(size.height * 0.7f, 0.36f)
 }
 
 /** Arrow pointing left, for "back". */
@@ -375,7 +378,8 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier, trailing: (@Composab
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-        Text(text.uppercase(), style = MaterialTheme.typography.labelSmall, color = AmberPalette.Muted)
+        // Plain case, as Android's settings: capitals over every group read as a template.
+        Text(text, style = MaterialTheme.typography.titleSmall, color = AmberPalette.Muted)
         trailing?.invoke(this)
     }
 }
@@ -388,7 +392,8 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier, trailing: (@Composab
 fun DayBars(values: List<Int>, modifier: Modifier = Modifier) {
     val top = (values.maxOrNull() ?: 0).coerceAtLeast(1)
     val today = AmberPalette.Primary
-    val earlier = AmberPalette.Outline
+    // The other days in amber too, at low strength: grey bars on a grey ground barely showed.
+    val earlier = AmberPalette.Primary.copy(alpha = 0.35f)
     Canvas(modifier.fillMaxWidth().height(56.dp)) {
         val gap = 6.dp.toPx()
         val width = (size.width - gap * (values.size - 1)) / values.size

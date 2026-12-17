@@ -98,8 +98,9 @@ import app.amethyst.ui.words
 import kotlin.math.roundToInt
 
 /**
- * Amber's settings in groups: the most used, the per-app styles, and Amber itself - what keeps
- * it running, how it looks, and one row to what is about it rather than a setting
+ * Amber's settings in groups: what makes the text, how a dictation is started and ended, and
+ * sayEmber itself - what it keeps, what keeps it running, how it looks, and one row to what is
+ * about it rather than a setting
  * ([AboutScreen]). Every row is always there ([SettingsLayout]); each is an icon, its name and
  * its state in a few words, and the page behind it explains.
  */
@@ -135,7 +136,7 @@ fun SettingsScreen(
             stringResource(R.string.settings_recognition), words(SettingsSummaries.recognition(engine, trust)), icon = AmberIcons.Mic,
             summaryColor = if (engine == null) AmberPalette.Error else AmberPalette.Muted,
         ) { onOpen(SettingsPage.RECOGNITION) }
-        SettingsItem.CLEANUP -> NavRow(stringResource(R.string.settings_cleanup), words(SettingsSummaries.cleanup(settings)), icon = AmberIcons.AutoFix) { onOpen(SettingsPage.CLEANUP) }
+        SettingsItem.CLEANUP -> NavRow(stringResource(R.string.settings_cleanup), words(SettingsSummaries.cleanup(settings)), icon = AmberIcons.Cleanup) { onOpen(SettingsPage.CLEANUP) }
         SettingsItem.OWN_WORDS -> NavRow(stringResource(R.string.own_words), words(SettingsSummaries.ownWords(settings)), icon = AmberIcons.Keyboard) {
             onOpen(SettingsPage.OWN_WORDS)
         }
@@ -180,10 +181,10 @@ fun SettingsScreen(
         attention?.let { AttentionRow(it, onOpen) }
         SettingsLayout.groups().forEach { group ->
             SettingsGroup(
-                // No heading over a single row: "Per app" over "Apps" said the same twice.
+                // No heading over a single row: its own name says it all.
                 label = if (!group.labeled) null else when (group.kind) {
-                    SettingsGroupKind.MAIN -> null
-                    SettingsGroupKind.PER_APP -> stringResource(R.string.settings_group_per_app)
+                    SettingsGroupKind.DICTATION -> stringResource(R.string.settings_group_dictation)
+                    SettingsGroupKind.INPUT -> stringResource(R.string.settings_group_input)
                     SettingsGroupKind.AMBER -> "sayEmber" // English: the app's name
                 },
             ) {

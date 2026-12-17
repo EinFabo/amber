@@ -400,7 +400,7 @@ private fun EngineGroup(settings: AmethystSettings, onOpenRecognition: () -> Uni
             NavRow(
                 title = stringResource(R.string.settings_cleanup),
                 summary = cleanup,
-                icon = AmberIcons.AutoFix,
+                icon = AmberIcons.Cleanup,
                 // Where the text goes: said in full, not cut off.
                 summaryMaxLines = 2,
                 below = { TrustBadge(cleanupEngine.trustLevelForDisplay()) },
@@ -412,7 +412,7 @@ private fun EngineGroup(settings: AmethystSettings, onOpenRecognition: () -> Uni
             NavRow(
                 title = stringResource(R.string.home_own_cleanup),
                 summary = stringResource(R.string.home_own_cleanup_in, ownModels.joinToString { it.label }),
-                icon = AmberIcons.AutoFix,
+                icon = AmberIcons.Cleanup,
                 summaryMaxLines = 2,
                 below = { TrustBadge(ownWeakest) },
                 onClick = onOpenCleanup,

@@ -1,7 +1,6 @@
 package app.amethyst.ui
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
@@ -17,13 +16,15 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -49,27 +50,28 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.amethyst.R
 import app.amethyst.ui.theme.AmberPalette
 import app.amethyst.ui.theme.AmberShapes
 
 /*
- * The settings language, shared by the list and every page behind it: groups on one rounded
- * surface under a small label, rows with one line of state, a main switch for a feature that
- * is on or off as a whole, and longer explanations folded behind "Learn more".
+ * The settings language, shared by the list and every page behind it, as Android's own
+ * settings draw it: groups under a small label in plain case, each row a segment of its own
+ * (a thin gap of the page between them, the group's ends rounded), a plain icon and no tinted
+ * tile, one line of state, no chevron - a row that opens a page needs none. A main switch for a
+ * feature that is on or off as a whole; longer explanations folded behind "Learn more".
  */
 
 /** Space between the screen edge and a group's surface. */
 internal val PageGutter = 16.dp
 
 /** Space between a group's edge and what is in it; labels and notes line up with it. */
-private val Inset = 16.dp
-private val TileSize = 36.dp
+private val Inset = 20.dp
 
-/** Where a row's text starts behind a leading tile or app icon - and where its divider starts. */
-private val TextStart = Inset + TileSize + Inset
+/** The gap of page between two rows of a group, which makes each row a segment of its own. */
+private val SegmentGap = 2.dp
 
 /**
  * One group of a page: an optional small [label] and one-line [note] over a rounded surface
@@ -88,8 +90,8 @@ fun SettingsGroup(
     Column(modifier.fillMaxWidth().padding(top = 24.dp)) {
         if (label != null || note != null || trailing != null) {
             Column(
-                Modifier.padding(horizontal = Inset).padding(bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                Modifier.padding(horizontal = Inset).padding(bottom = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
                 if (label != null || trailing != null) GroupLabel(label.orEmpty(), trailing = trailing)
                 if (note != null) Hint(note, noteColor)
@@ -127,8 +129,8 @@ fun SectionCard(
 }
 
 /**
- * One row of a group that leads somewhere: a leading [icon] in a tinted square (or any
- * [leading], such as an app icon), the title, ONE line of [summary] and a chevron. Without
+ * One row of a group that leads somewhere: a plain leading [icon] (or any [leading], such as an
+ * app icon), the title and ONE line of [summary] - no chevron, as in Android's settings. Without
  * [onClick] it is a plain row, its [trailing] doing the acting. [below] adds a line of its
  * own under the summary, such as a trust badge; a row that states facts rather than settings
  * lets its summary run to [summaryMaxLines].
@@ -144,26 +146,26 @@ fun NavRow(
     summaryColor: Color = AmberPalette.Muted,
     summaryMaxLines: Int = 1,
     below: (@Composable () -> Unit)? = null,
-    trailing: (@Composable () -> Unit)? = { ChevronRight() },
+    trailing: (@Composable () -> Unit)? = null,
     onClick: (() -> Unit)?,
 ) {
     Row(
         modifier
             .fillMaxWidth()
-            .heightIn(min = 64.dp)
+            .heightIn(min = 68.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = Inset, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(Inset),
+        horizontalArrangement = Arrangement.spacedBy(18.dp),
     ) {
         when {
             leading != null -> leading()
             icon != null -> IconTile(icon)
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = RowTitle, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
             if (summary != null) {
-                Text(summary, style = MaterialTheme.typography.bodySmall, color = summaryColor, maxLines = summaryMaxLines, overflow = TextOverflow.Ellipsis)
+                Text(summary, style = RowSummary, color = summaryColor, maxLines = summaryMaxLines, overflow = TextOverflow.Ellipsis)
             }
             below?.invoke()
         }
@@ -171,31 +173,30 @@ fun NavRow(
     }
 }
 
-/** An icon on a square of amber at low strength: what a row is about, before its words. */
+/** A row's title and its line of state: a size larger than body text, as Android's settings. */
+private val RowTitle @Composable get() = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 22.sp)
+private val RowSummary @Composable get() = MaterialTheme.typography.bodySmall.copy(fontSize = 14.sp, lineHeight = 19.sp)
+
+/**
+ * What a row is about, before its words: the icon alone in the text's colour, a little softer.
+ * Not on a tinted tile - the same amber square before every row was the app's most generic look.
+ */
 @Composable
 fun IconTile(icon: ImageVector) {
-    Box(
-        Modifier
-            .size(TileSize)
-            .clip(RoundedCornerShape(10.dp))
-            .background(AmberPalette.Deep),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(icon, contentDescription = null, tint = AmberPalette.Primary, modifier = Modifier.size(20.dp))
-    }
+    Icon(icon, contentDescription = null, tint = AmberPalette.Text.copy(alpha = 0.85f), modifier = Modifier.size(24.dp))
 }
 
-/** A step's number on the same tinted square, for "do this, then that" lists. */
+/** A step's number in a quiet round, for "do this, then that" lists. */
 @Composable
 fun NumberTile(number: Int) {
     Box(
         Modifier
-            .size(TileSize)
-            .clip(RoundedCornerShape(10.dp))
-            .background(AmberPalette.Deep),
+            .size(32.dp)
+            .clip(CircleShape)
+            .background(AmberPalette.Elevated),
         contentAlignment = Alignment.Center,
     ) {
-        Text("$number", style = MaterialTheme.typography.titleMedium, color = AmberPalette.Primary)
+        Text("$number", style = MaterialTheme.typography.titleSmall, color = AmberPalette.Text)
     }
 }
 
@@ -214,10 +215,9 @@ fun GroupFootnote(text: String, icon: ImageVector, modifier: Modifier = Modifier
     }
 }
 
-/** The line between two rows of a group, starting where their text does. */
+/** What parts two rows of a group: a thin gap of the page, so each row stands as a segment. */
 @Composable
-fun RowDivider(start: Dp = TextStart) =
-    HorizontalDivider(Modifier.padding(start = start), thickness = 1.dp, color = AmberPalette.Outline)
+fun RowDivider() = Spacer(Modifier.fillMaxWidth().height(SegmentGap).background(AmberPalette.Background))
 
 /** Something that cannot be undone, alone in its own group at the bottom of a page. */
 @Composable
@@ -228,8 +228,8 @@ fun DangerAction(label: String, onClick: () -> Unit) {
 }
 
 /**
- * The switch at the top of a page whose feature is on or off as a whole: tinted amber while
- * on, the whole card toggles.
+ * The switch at the top of a page whose feature is on or off as a whole: a large rounded row,
+ * the switch alone saying on or off - no tinted card. The whole row toggles.
  */
 @Composable
 fun MainSwitch(
@@ -239,25 +239,26 @@ fun MainSwitch(
     modifier: Modifier = Modifier,
     summary: String? = null,
 ) {
-    val background by animateColorAsState(if (checked) AmberPalette.Deep else AmberPalette.Elevated, tween(FAST_MS), label = "mainSwitch")
     Row(
         modifier
             .fillMaxWidth()
             .padding(top = 8.dp)
-            .clip(AmberShapes.Card)
-            .background(background)
+            .clip(MainSwitchShape)
+            .background(AmberPalette.Surface)
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
-            .padding(horizontal = 20.dp, vertical = 18.dp),
+            .padding(horizontal = 24.dp, vertical = 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.titleMedium, color = AmberPalette.Text)
-            if (summary != null) Hint(summary, if (checked) AmberPalette.Text.copy(alpha = 0.72f) else AmberPalette.Muted)
+            Text(label, style = RowTitle.copy(fontSize = 19.sp, lineHeight = 24.sp), color = AmberPalette.Text)
+            if (summary != null) Text(summary, style = RowSummary, color = AmberPalette.Muted)
         }
         AmberSwitch(checked)
     }
 }
+
+private val MainSwitchShape = RoundedCornerShape(28.dp)
 
 /** A setting that is on or off, with an optional short line under it. The whole row toggles. */
 @Composable
@@ -279,8 +280,8 @@ fun ToggleRow(
     ) {
         leading?.invoke()
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(label, style = MaterialTheme.typography.bodyLarge, color = AmberPalette.Text)
-            if (description != null) Hint(description)
+            Text(label, style = RowTitle, color = AmberPalette.Text)
+            if (description != null) Text(description, style = RowSummary, color = AmberPalette.Muted)
         }
         AmberSwitch(checked)
     }

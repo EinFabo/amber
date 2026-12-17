@@ -1,7 +1,11 @@
 package app.amethyst.core.settings
 
-/** The groups of the Settings page, top to bottom. */
-enum class SettingsGroupKind { MAIN, PER_APP, AMBER }
+/**
+ * The groups of the Settings page, top to bottom: what makes the text (who recognizes, the
+ * cleanup, the words), how a dictation starts and ends (recording, bubble, apps), and sayEmber
+ * itself (what it keeps, how it looks, what keeps it running, about).
+ */
+enum class SettingsGroupKind { DICTATION, INPUT, AMBER }
 
 /**
  * The rows of the Settings page, in their order. Every page is always there - nothing hides
@@ -9,32 +13,32 @@ enum class SettingsGroupKind { MAIN, PER_APP, AMBER }
  * further down on its own page.
  */
 enum class SettingsItem(val group: SettingsGroupKind) {
-    RECOGNITION(SettingsGroupKind.MAIN),
-    CLEANUP(SettingsGroupKind.MAIN),
+    RECOGNITION(SettingsGroupKind.DICTATION),
+    CLEANUP(SettingsGroupKind.DICTATION),
 
     /**
      * The names and terms to spell right ([app.amethyst.core.text.OwnWords]): a list people come
      * back to, so a row of its own (as Wispr Flow's Dictionary, Superwhisper's Vocabulary).
      */
-    OWN_WORDS(SettingsGroupKind.MAIN),
+    OWN_WORDS(SettingsGroupKind.DICTATION),
 
     /** The Text page: what changes the text by fixed rules - its words and commas, and how it is inserted. */
-    INSERTING(SettingsGroupKind.MAIN),
+    INSERTING(SettingsGroupKind.DICTATION),
 
     /** When a recording ends, the tones and pausing music while it runs, long dictations. */
-    RECORDING(SettingsGroupKind.MAIN),
-    BUBBLE(SettingsGroupKind.MAIN),
+    RECORDING(SettingsGroupKind.INPUT),
+    BUBBLE(SettingsGroupKind.INPUT),
+
+    /** The Apps page: each app's style, and whether the bubble is hidden in it ([AppRows]). */
+    APP_STYLES(SettingsGroupKind.INPUT),
+    VOICE_COMMANDS(SettingsGroupKind.INPUT),
 
     /**
      * What is kept of a dictation, in one row: the history of recent dictations
      * ([app.amethyst.core.history.DictationHistory]), the statistics, and the security mode that
      * keeps nothing - one page, as turning the security mode on changes the history.
      */
-    PRIVACY(SettingsGroupKind.MAIN),
-    VOICE_COMMANDS(SettingsGroupKind.MAIN),
-
-    /** The Apps page: each app's style, and whether the bubble is hidden in it ([AppRows]). */
-    APP_STYLES(SettingsGroupKind.PER_APP),
+    PRIVACY(SettingsGroupKind.AMBER),
 
     /** What keeps Android from cutting the microphone off: done once, then rarely looked at. */
     RELIABILITY(SettingsGroupKind.AMBER),

@@ -24,8 +24,8 @@ import app.amethyst.R
 import app.amethyst.core.privacy.TrustLevel
 
 /**
- * Neutral greys and one colour. Amber marks what can be pressed or is happening; everything
- * else is text on a flat ground - near-black in the dark theme, warm paper in the light one.
+ * Warm greys and one colour. Amber marks what can be pressed or is happening; everything
+ * else is text on a flat ground - a warm near-black in the dark theme, warm paper in the light one.
  * No dynamic colour: a system accent would replace exactly the colour the app is named after.
  *
  * One set of colours per theme; [AmberPalette] hands out the one in effect. The bubble and its
@@ -54,15 +54,15 @@ data class AmberColors(
     companion object {
         val Dark = AmberColors(
             dark = true,
-            background = Color(0xFF0A0A0A),
-            surface = Color(0xFF161616),
-            elevated = Color(0xFF1F1F1F),
-            outline = Color(0xFF262626),
-            control = Color(0xFF747474),
+            background = Color(0xFF121110),
+            surface = Color(0xFF1C1B1A),
+            elevated = Color(0xFF262421),
+            outline = Color(0xFF2E2B27),
+            control = Color(0xFF7A756D),
             primary = Color(0xFFFFB020),
             deep = Color(0x33FFB020),
-            text = Color(0xFFEDEDED),
-            muted = Color(0xFF8A8A8A),
+            text = Color(0xFFF2EFEA),
+            muted = Color(0xFFA29D95),
             error = Color(0xFFF07167),
             trustOnDevice = Color(0xFF6CCB8F),
             trustCloud = Color(0xFF8FA3BF),
@@ -134,7 +134,7 @@ object AmberPalette {
 }
 
 object AmberShapes {
-    val Card = RoundedCornerShape(16.dp)
+    val Card = RoundedCornerShape(20.dp)
     val Inner = RoundedCornerShape(12.dp)
     val Button = RoundedCornerShape(12.dp)
     val Pill = RoundedCornerShape(percent = 50)
@@ -195,10 +195,11 @@ private fun colorScheme(colors: AmberColors): ColorScheme {
  * to body - not from letter-spaced capitals or a second typeface.
  */
 private val AmberTypography = Typography(
-    displaySmall = TextStyle(fontSize = 30.sp, lineHeight = 36.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.4).sp),
+    displaySmall = TextStyle(fontSize = 34.sp, lineHeight = 40.sp, fontWeight = FontWeight.Medium, letterSpacing = (-0.6).sp),
     headlineMedium = TextStyle(fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.SemiBold, letterSpacing = (-0.2).sp),
     titleLarge = TextStyle(fontSize = 20.sp, lineHeight = 26.sp, fontWeight = FontWeight.SemiBold),
     titleMedium = TextStyle(fontSize = 16.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold),
+    titleSmall = TextStyle(fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Medium),
     bodyLarge = TextStyle(fontSize = 16.sp, lineHeight = 22.sp),
     bodyMedium = TextStyle(fontSize = 15.sp, lineHeight = 21.sp),
     bodySmall = TextStyle(fontSize = 13.sp, lineHeight = 18.sp),

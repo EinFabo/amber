@@ -42,6 +42,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -1315,6 +1316,34 @@ internal fun TopBar(
     /** Home: the name as its mark ([Wordmark]) instead of plain text. */
     wordmark: Boolean = false,
 ) {
+    if (!wordmark && showBack) {
+        // A page behind another, as Android's own settings: Back on a row of its own, the
+        // page's name large under it, where the rows start.
+        Column(
+            Modifier
+                .fillMaxWidth()
+                .padding(start = 12.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconAction(onClick = onBack, contentDescription = stringResource(R.string.back), glyph = BackGlyph)
+                Spacer(Modifier.weight(1f))
+                if (showSettings) IconAction(onClick = onSettings, contentDescription = stringResource(R.string.title_settings), glyph = GearGlyph)
+            }
+            // A long app or server name takes a second line and then ends in "…"; it is the
+            // page's heading for screen readers.
+            Text(
+                title,
+                style = MaterialTheme.typography.displaySmall,
+                color = AmberPalette.Text,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(start = 8.dp, top = 12.dp)
+                    .semantics { heading() },
+            )
+        }
+        return
+    }
     Row(
         Modifier
             .fillMaxWidth()
@@ -1326,8 +1355,6 @@ internal fun TopBar(
         if (wordmark) {
             Box(Modifier.weight(1f)) { Wordmark() }
         } else {
-            // A long app or server name takes a second line and then ends in "…"; it is the
-            // page's heading for screen readers.
             Text(
                 title,
                 style = MaterialTheme.typography.headlineMedium,

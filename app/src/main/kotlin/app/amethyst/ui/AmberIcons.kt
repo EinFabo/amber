@@ -8,15 +8,15 @@ import androidx.compose.ui.unit.dp
 
 /**
  * The few icons the settings rows and the setup need, which material-icons-core does not have. The path data
- * is Google's Material Symbols (Rounded, weight 400, 24 px), under the Apache License 2.0:
+ * is Google's Material Symbols (Rounded, weight 400, 24 px) - all but Cleanup -, under the Apache License 2.0:
  * https://github.com/google/material-design-icons. Each is built on first use.
  */
 object AmberIcons {
     /** mic - Recognition. */
     val Mic: ImageVector by lazy { symbol("Mic", "M480-400q-50 0-85-35t-35-85v-240q0-50 35-85t85-35q50 0 85 35t35 85v240q0 50-35 85t-85 35Zm0-240Zm-40 480v-83q-92-13-157.5-78T203-479q-2-17 9-29t28-12q17 0 28.5 11.5T284-480q14 70 69.5 115T480-320q72 0 127-45.5T676-480q4-17 15.5-28.5T720-520q17 0 28 12t9 29q-14 91-79 157t-158 79v83q0 17-11.5 28.5T480-120q-17 0-28.5-11.5T440-160Zm40-320q17 0 28.5-11.5T520-520v-240q0-17-11.5-28.5T480-800q-17 0-28.5 11.5T440-760v240q0 17 11.5 28.5T480-480Z") }
 
-    /** auto_fix_high - Cleanup. */
-    val AutoFix: ImageVector by lazy { symbol("AutoFix", "m20 7-.95-2.05L17 4l2.05-.95L20 1l.95 2.05L23 4l-2.05.95ZM8.5 7l-.95-2.05L5.5 4l2.05-.95L8.5 1l.95 2.05L11.5 4l-2.05.95ZM20 18.5l-.95-2.05L17 15.5l2.05-.95.95-2.05.95 2.05 2.05.95-2.05.95ZM5.1 21.7l-2.8-2.8q-.3-.3-.3-.725t.3-.725L13.45 6.3q.3-.3.725-.3t.725.3l2.8 2.8q.3.3.3.725t-.3.725L6.55 21.7q-.3.3-.725.3t-.725-.3Zm.75-2.1L13 12.4 11.6 11l-7.2 7.15Z", viewport = 24f) }
+    /** Cleanup: lines of text and a tick, drawn for sayEmber (no wand - that is every AI feature's icon). */
+    val Cleanup: ImageVector by lazy { symbol("Cleanup", "M4 6h10a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm0 5h7a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm0 5h4a1 1 0 0 1 0 2H4a1 1 0 0 1 0-2Zm7.3.7 1.4-1.4 2.3 2.3 5.3-6.2 1.5 1.3-6.7 7.8Z", viewport = 24f) }
 
     /** adjust - the bubble. */
     val Bubble: ImageVector by lazy { symbol("Bubble", "M480-360q50 0 85-35t35-85q0-50-35-85t-85-35q-50 0-85 35t-35 85q0 50 35 85t85 35Zm0 280q-83 0-156-31.5T197-197q-54-54-85.5-127T80-480q0-83 31.5-156T197-763q54-54 127-85.5T480-880q83 0 156 31.5T763-763q54 54 85.5 127T880-480q0 83-31.5 156T763-197q-54 54-127 85.5T480-80Zm0-80q134 0 227-93t93-227q0-134-93-227t-227-93q-134 0-227 93t-93 227q0 134 93 227t227 93Zm0-320Z") }
