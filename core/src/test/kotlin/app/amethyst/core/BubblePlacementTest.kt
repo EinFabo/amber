@@ -148,4 +148,24 @@ class BubblePlacementTest {
         // Shown at the top for now.
         assertEquals(0, y(500, keyboardTop = 120, screen = landscape))
     }
+
+    @Test
+    fun `allowed over the keyboard, it stays on the keys where it was let go`() {
+        val floating = Box(500, 1500, 1060, 1900)
+        assertEquals(1700, BubblePlacement.dropped(1700, x, size, bare, gap, 1466, overKeyboard = true))
+        assertEquals(1700, BubblePlacement.y(1700, x, size, bare, gap, 1466, overKeyboard = true))
+        assertEquals(1700, BubblePlacement.y(1700, x, size, bare, gap, null, listOf(floating), overKeyboard = true))
+    }
+
+    @Test
+    fun `allowed over the keyboard, it still keeps off the gesture bar`() {
+        val gestureBar = Screen(1080, 2424, SafeArea(top = 0, bottom = 63))
+        val lowest = 2424 - 63 - size
+        assertEquals(lowest, BubblePlacement.dropped(2400, x, size, gestureBar, gap, 1466, overKeyboard = true))
+    }
+
+    @Test
+    fun `no longer allowed, a bubble left on the keys goes above them`() {
+        assertEquals(1466 - gap - size, BubblePlacement.y(1700, x, size, bare, gap, 1466, overKeyboard = false))
+    }
 }

@@ -13,8 +13,9 @@ data class Box(val left: Int, val top: Int, val right: Int, val bottom: Int) {
  * Where the bubble sits along its edge. It has one place - where it was dropped - and stays
  * there: it does not follow the keyboard and does not step around the field being typed in.
  * Giving way to a growing chat input made it hop while typing; a bubble that covers a corner
- * of the text and can be dragged away is the calmer one. The one thing it never does is lie
- * on the keys. Pure, so every case is a test.
+ * of the text and can be dragged away is the calmer one. The one thing it does not do is lie
+ * on the keys, unless the user allows it (BubbleSettings.overKeyboard). Pure, so every case is
+ * a test.
  */
 object BubblePlacement {
 
@@ -23,7 +24,8 @@ object BubblePlacement {
      * area, closer than [gap] to the keys of a docked keyboard ([keyboardTop]) or on a
      * floating one ([keyboards], rectangles). Then the nearest place that is none of these:
      * just above the docked keys, or right above or below a floating keyboard. With no free
-     * place at all it stays where the docked keyboard allows.
+     * place at all it stays where the docked keyboard allows. With [overKeyboard] no keyboard
+     * counts, only the safe area.
      */
     fun y(
         restY: Int,
@@ -33,7 +35,9 @@ object BubblePlacement {
         gap: Int,
         keyboardTop: Int?,
         keyboards: List<Box> = emptyList(),
+        overKeyboard: Boolean = false,
     ): Int {
+        if (overKeyboard) return y(restY, x, size, screen, gap, keyboardTop = null)
         val top = screen.safe.top
         val bottom = screen.height - screen.safe.bottom
         val floor = if (keyboardTop != null) minOf(keyboardTop - gap, bottom) else bottom
@@ -56,7 +60,17 @@ object BubblePlacement {
      * (landscape) the bubble is only pushed aside for now - where it was let go stays its
      * place, or one drag to the other edge there would send it to the top in portrait too.
      */
-    fun dropped(y: Int, x: Int, size: Int, screen: Screen, gap: Int, keyboardTop: Int?, keyboards: List<Box> = emptyList()): Int {
+    fun dropped(
+        y: Int,
+        x: Int,
+        size: Int,
+        screen: Screen,
+        gap: Int,
+        keyboardTop: Int?,
+        keyboards: List<Box> = emptyList(),
+        overKeyboard: Boolean = false,
+    ): Int {
+        if (overKeyboard) return y(y, x, size, screen, gap, keyboardTop = null)
         val room = keyboardTop == null || keyboardTop - gap - size >= screen.safe.top
         return if (room) y(y, x, size, screen, gap, keyboardTop, keyboards) else y
     }

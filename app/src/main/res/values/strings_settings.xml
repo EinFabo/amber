@@ -83,6 +83,8 @@
     <string name="bubble_vibrate_note">When a dictation starts, succeeds or fails</string>
     <string name="bubble_position">Position</string>
     <string name="bubble_position_note">Snaps to the left or right edge where you drop it</string>
+    <string name="bubble_over_keyboard">Allow over the keyboard</string>
+    <string name="bubble_over_keyboard_note">Covers the keys below it. Otherwise the bubble stays above the keyboard</string>
     <string name="reset">Reset</string>
     <string name="bubble_hidden_group">Hidden in these apps</string>
     <string name="bubble_hidden_note">For games, or apps with their own voice input</string>

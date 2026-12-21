@@ -83,6 +83,8 @@
     <string name="bubble_vibrate_note">Bei Start, Erfolg und Fehler</string>
     <string name="bubble_position">Position</string>
     <string name="bubble_position_note">Dockt am linken oder rechten Rand an, wo du sie loslässt</string>
+    <string name="bubble_over_keyboard">Auch auf der Tastatur</string>
+    <string name="bubble_over_keyboard_note">Verdeckt die Tasten darunter. Sonst bleibt die Bubble oberhalb der Tastatur</string>
     <string name="reset">Zurücksetzen</string>
     <string name="bubble_hidden_group">Ausgeblendet in diesen Apps</string>
     <string name="bubble_hidden_note">Spiele oder Apps mit eigener Spracheingabe</string>

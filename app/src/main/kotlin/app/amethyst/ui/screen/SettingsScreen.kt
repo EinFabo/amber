@@ -529,6 +529,12 @@ fun BubbleScreen(
                     }
                 })
             }
+            ToggleRow(
+                label = stringResource(R.string.bubble_over_keyboard),
+                description = stringResource(R.string.bubble_over_keyboard_note),
+                checked = bubble.overKeyboard,
+                onChange = { value -> onUpdateSettings { it.copy(bubble = it.bubble.copy(overKeyboard = value)) } },
+            )
         }
 
         SettingsGroup(label = null) {

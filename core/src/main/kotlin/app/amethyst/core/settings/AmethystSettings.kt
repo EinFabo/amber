@@ -232,6 +232,11 @@ data class BubbleSettings(
     val everywhereForCommands: Boolean = false,
     /** How visible the bubble is at rest, 0.2..1; while dictating it is always fully there. */
     val restingOpacity: Float = 1f,
+    /**
+     * The bubble may lie on the keyboard: it stays where it was dropped, keys or not. Off by
+     * default, as it covers the keys below it.
+     */
+    val overKeyboard: Boolean = false,
     /** Apps the bubble stays out of (games, apps with their own voice input). */
     val hiddenIn: List<String> = emptyList(),
     /**

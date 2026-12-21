@@ -442,12 +442,12 @@ class BubbleController(
     }
 
     private fun samePosition(a: BubbleSettings?, b: BubbleSettings): Boolean =
-        a != null && a.side == b.side && a.edgeY == b.edgeY && a.sizeDp == b.sizeDp
+        a != null && a.side == b.side && a.edgeY == b.edgeY && a.sizeDp == b.sizeDp && a.overKeyboard == b.overKeyboard
 
     /**
      * Keeps the bubble off the keys. An accessibility overlay is not resized by the IME the
      * way an app window is, so a bubble whose place is where the keyboard opens would lie on
-     * them; any other place it keeps.
+     * them; any other place it keeps. With [BubbleSettings.overKeyboard] it keeps that one too.
      */
     fun setKeyboard(top: Int?, floating: Box?) {
         if (top == keyboardTop && floating == floatingKeyboard) return
@@ -483,6 +483,7 @@ class BubbleController(
             gap = dp(KEYBOARD_GAP_DP),
             keyboardTop = keyboardTop,
             keyboards = listOfNotNull(floatingKeyboard),
+            overKeyboard = settings.overKeyboard,
         )
 
     /**
@@ -887,7 +888,7 @@ class BubbleController(
 
     /**
      * The menu's fan around a bubble centred at ([cx], [cy]), kept below the status bar, above
-     * the keyboard or the gesture bar and inside the screen's sides ([QuickMenuGeometry.fan]).
+     * the keyboard (unless the bubble may lie on it) or the gesture bar and inside the screen's sides ([QuickMenuGeometry.fan]).
      */
     private fun fanAt(cx: Float, cy: Float): QuickMenuGeometry.Fan {
         val screen = screen()
@@ -896,7 +897,7 @@ class BubbleController(
             left = screen.safe.left.toFloat(),
             top = screen.safe.top.toFloat(),
             right = (screen.width - screen.safe.right).toFloat(),
-            bottom = minOf(bottom, keyboardTop ?: bottom).toFloat(),
+            bottom = minOf(bottom, keyboardTop?.takeUnless { settings.overKeyboard } ?: bottom).toFloat(),
         )
         return QuickMenuGeometry.fan(
             side,
@@ -980,14 +981,16 @@ class BubbleController(
     /**
      * Let go: to the nearer edge, or the one a sideways fling throws it to, on a spring. The
      * height it was let go at is its place from now on, keyboard or not - or, let go on the
-     * keys, the nearest place off them ([BubblePlacement.dropped]).
+     * keys, the nearest place off them unless it may lie there ([BubblePlacement.dropped]).
      */
     private fun dropped(layoutParams: WindowManager.LayoutParams, velocityX: Float, velocityY: Float) {
         val size = layoutParams.width
         val screen = screen()
         val dock = BubbleDock.release(layoutParams.x, layoutParams.y, velocityX, velocityY, size, screen)
         side = dock.side
-        restY = BubblePlacement.dropped(dock.y, dock.x, size, screen, dp(KEYBOARD_GAP_DP), keyboardTop, listOfNotNull(floatingKeyboard))
+        restY = BubblePlacement.dropped(
+            dock.y, dock.x, size, screen, dp(KEYBOARD_GAP_DP), keyboardTop, listOfNotNull(floatingKeyboard), settings.overKeyboard,
+        )
         val edgeY = BubbleDock.fractionOf(restY, size, screen)
         // The echo of this drop's settings write must not move the bubble again.
         settings = settings.copy(side = side, edgeY = edgeY)

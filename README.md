@@ -53,7 +53,7 @@ Controls:
 - **Drag** moves the bubble at any time, even mid-dictation. Let go, it docks at the nearer
   left or right edge - a sideways fling throws it to the other one. Where you let it go is
   its place, with or without a keyboard: it does not move by itself, except off the keys
-  when its place is where the keyboard opens.
+  when its place is where the keyboard opens - unless Bubble → "Allow over the keyboard" is on.
 - **Voice commands** ("zurück", "öffne WhatsApp", "zehnmal runter") are built but hidden in
   this version: no settings row, no double tap, and no command is carried out - also not for
   someone who had them on before. The code stays as the base of a later phone remote-control mode; one switch in `:core`
