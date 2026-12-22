@@ -2,7 +2,8 @@
 
 This file is the whole brief. You are Claude Code on a machine that has never seen this
 project. You work for about 20 hours without anyone answering questions, with several agents,
-and everything you change reaches the owner as **pull requests on GitHub**. Read this file to
+and everything you change reaches the owner as **local git branches, handed over in one bundle
+file** (section 2). This machine has no GitHub login and needs none. Read this file to
 the end before you start.
 
 ## 0. What sayEmber is (two minutes)
@@ -38,7 +39,7 @@ git submodule update --init --recursive
 Toolchain (as in `.github/workflows/android.yml`; read it if a step fails): JDK 21, Android SDK
 with `platforms;android-36`, `build-tools;35.0.0`, `ndk;27.1.12297006`, `cmake;3.22.1`
 (`tools/setup-android-sdk.sh` may help), Go 1.27.3 for `tools/build-tinfoil-aar.sh`, Python 3,
-the GitHub CLI `gh` logged in with push rights. Then prove the baseline is green **before you
+nothing else: no GitHub login, no `gh`. Then prove the baseline is green **before you
 change anything**, and write down anything that already fails:
 
 ```bash
@@ -54,8 +55,9 @@ tools/typecheck-android.sh
 ```
 
 If the toolchain cannot be set up (for example, no NDK), continue with what runs (`:core:test`,
-the Python checks, `typecheck-android.sh`) and say in every PR which checks did not run. CI on
-GitHub runs the full set on every push: wait for it and read it.
+the Python checks, `typecheck-android.sh`) and say in every branch note which checks did not run.
+There is no CI for this session: nothing is pushed, so the checks you run locally are the only
+ones. Run the full set on every branch before you call it done.
 
 ## 2. Hard rules
 
@@ -72,25 +74,33 @@ goes on the test list for the owner (section 8), never as "verified".
   No sentence in a screen's code: `:core` returns values, `Texts.kt` words them.
 - Logic that can go wrong lives in `:core` (pure JVM, unit-tested, test first); `:app` only
   holds what needs Android.
-- Code, comments, commit messages, PR texts, docs: English.
+- Code, comments, commit messages, branch notes, docs: English.
 - Settings files of existing users must keep decoding: a new field gets a default; a schema step
   (`AmethystSettings.SCHEMA_VERSION`) only when data moves, with a test that decodes the old form.
 - Store listing (`fastlane/metadata/android`): Play's limits, glossary words, "du", no " - ";
   `tools/check_listing.py` must pass. Privacy texts and `website/` stay in step
   (`tools/build_website.py`).
 
-**Git and GitHub:**
-- Each piece of work is its own branch off `amber` and its own PR **into `amber`**. Never push
-  to `amber` or `main` directly. **Never merge a PR**, never close one that is not yours, never
-  force-push a branch that is not yours.
+**Git (local only):**
+- **Never push, never add a remote, never log in anywhere.** `git fetch origin` (read-only, the
+  repository is public) is allowed.
+- Each piece of work is its own branch off `amber`, named `session/<short-topic>` (for example
+  `session/quick-menu-editor`, `session/review-texts`). Never commit to `amber` or `main`
+  themselves and never merge branches into them: the owner merges.
+- Each branch has a **branch note**: the body of its first commit says what the user gets, the
+  design note where section 4 asks for one, the checks run (and any that could not run), and
+  "Decisions to check". The same note goes into the final report (section 8).
+- Before a branch is done, rebase it onto the newest `amber` (or onto the branch it builds on)
+  and run the checks again, so the owner can merge it as it is.
 - **No AI attribution anywhere**: no `Co-Authored-By: Claude`, no `Claude-Session:`, no
-  "Generated with Claude Code" in commits, PR texts or docs. The commit hook strips the first
+  "Generated with Claude Code" in commits, branch notes or docs. The commit hook strips the first
   two; you avoid all three.
 - No releases, no version bumps, no tags, no store uploads, no changes to signing, CI secrets
   or `website/` deployment. The owner releases.
 - Commit messages: one line saying what the user gets, in the project's style (see `git log`),
   then a short body if needed.
-- A PR that depends on another one says so in its first line and is based on that branch.
+- A branch that depends on another one is based on that branch, and its branch note says so in
+  its first line.
 
 **Agents:**
 - Use subagents for independent work (one feature, one review area). Each implementing agent
@@ -98,14 +108,15 @@ goes on the test list for the owner (section 8), never as "verified".
   origin/amber` (worktrees otherwise start on `main`, which is far behind) - or on the branch it
   builds on.
 - Every implementing agent's prompt carries sections 2 and 3 of this file verbatim.
-- After each feature, a **separate** agent that did not write it reviews the PR's diff against
-  this file and the project rules, and the fixes go into the same PR before it is marked ready.
+- After each feature, a **separate** agent that did not write it reviews the branch's diff
+  (`git diff amber...session/<topic>`) against this file and the project rules, and the fixes
+  go into the same branch before it counts as done.
 - Do not run more than about four agents at once that build Gradle: they fight over the cache
   and memory. Reviews that only read can run wider.
 
 **Privacy of this run:** no API keys exist on this machine and none are needed. Do not create
-accounts, do not call paid APIs, do not send the app's code or texts to outside services except
-GitHub. Web research is fine.
+accounts, do not call paid APIs, do not send the app's code or texts to outside services. Web research is
+fine.
 
 ## 3. What "polished" means here (the bar for every change)
 
@@ -133,14 +144,14 @@ GitHub. Web research is fine.
   sake; no exclamation marks in normal messages; no filler sentences that say nothing.
 - Texts: short, concrete, the same word for the same thing everywhere (glossary).
 - Code and docs: no comments that restate the code, no "This function ...", no leftover TODOs,
-  no dead code, no placeholder names; PR texts say what changed and why in plain sentences.
+  no dead code, no placeholder names; branch notes say what changed and why in plain sentences.
 - Store and policy: nothing that a Play reviewer reads as deceptive (claims the app cannot
   prove, permissions without a visible reason, data use the privacy texts do not name).
 
 ## 4. Features (phase B)
 
 Research each one briefly before building (how Android and comparable apps do it, current
-Play rules), write a short design note at the top of its PR description, then build test-first.
+Play rules), write a short design note into its branch note, then build test-first.
 Sizes are guesses; if a feature grows past twice its size, ship the part that stands on its own
 and put the rest on `docs/OPEN.md`. The order is the priority.
 
@@ -157,7 +168,7 @@ decision in `:core`; screenshot the card.
 without the bubble: a tile in Quick Settings and a long-press shortcut on the launcher icon.
 Research what a tile may start from the background on Android 14+ (foreground service and
 microphone rules) and what happens without a focused text field (the result goes to the
-clipboard with a short message, or the history - choose, and say why in the PR). Update the
+clipboard with a short message, or the history - choose, and say why in the branch note). Update the
 privacy texts only if what is recorded or sent changes (it should not).
 
 **B4. "Use as spoken" after the text is in** (1-2 days). Today the quick menu offers "send
@@ -207,7 +218,7 @@ tap a tile and then tap a place (no drag needed); how iOS Control Center and lau
 fixed set of slots; Material 3 guidance for bottom sheets and selection; WCAG 2.2 2.5.7
 (dragging must have a single-tap alternative; technique G219: move up/down buttons) and the
 Android pattern of custom accessibility actions ("Move up", "Move down", "Move to position N")
-so the editor is not drag-only. Write what you took from each into the PR.
+so the editor is not drag-only. Write what you took from each into the branch note.
 
 What it should become (the builder may improve on it with reasons):
 - **A live preview at the top**: the bubble at a screen edge with its four buttons fanned out
@@ -233,9 +244,9 @@ What it should become (the builder may improve on it with reasons):
 
 ## 6. Reviews (phase C)
 
-Run these as parallel read-only agents after the features are in PRs (or alongside, on areas
+Run these as parallel read-only agents after the features are on their branches (or alongside, on areas
 no feature touches). Each writes its findings to a file under `docs/reviews/2026-12-<day>-<area>.md`
-in one PR per area: finding, where (file:line or screen), why it matters to a user, the fix,
+on one branch per area (`session/review-<area>`): finding, where (file:line or screen), why it matters to a user, the fix,
 size. Findings that are wrong once checked are dropped, not reported. Severity: **must** (bug,
 data loss, crash, privacy, policy), **should** (frustration, confusion), **nit**.
 
@@ -266,8 +277,8 @@ data loss, crash, privacy, policy), **should** (frustration, confusion), **nit**
 ## 7. Polish (phase D)
 
 Work the review findings: all **must**, then **should** sorted by how many users meet them,
-then nits that are near code you touch anyway. Group fixes by area into PRs of reviewable size
-(one theme per PR, under about 400 changed lines where possible). Each fix has a test where it is
+then nits that are near code you touch anyway. Group fixes by area into branches of reviewable size
+(`session/polish-<area>`, one theme per branch, under about 400 changed lines where possible). Each fix has a test where it is
 logic and a screenshot where it is visible. Then a second, shorter review round over the polished
 areas only (new agents) and fix what it finds. Whatever is left goes to `docs/OPEN.md` under a
 new heading for this session's date, each item with where and why.
@@ -280,19 +291,44 @@ new heading for this session's date, each item with where and why.
 | 1-9 | **B** Features: B1 and B2 first; B3-B7 in parallel agents; B8 only if time allows |
 | 5-12 | **C** Reviews (start areas no feature touches early) |
 | 12-18 | **D** Polish and the second review round |
-| 18-20 | **E** Hand-over |
+| 18-20 | **E** Hand-over: the report, then the bundle (section 9) |
 
-The hand-over (phase E) is one last PR into `amber`, `docs/plans/2026-12-22-session-report.md`:
-- every PR in a table: title, what the user gets, checks run, depends on, merge order;
+The hand-over (phase E) is one last branch, `session/report`, holding
+`docs/plans/2026-12-22-session-report.md`:
+- every branch in a table: name, what the user gets, checks run, depends on, **merge order**;
+- each branch's note;
 - what was **not** done and why;
-- **a test list for the owner's phone**, grouped by PR: short steps, what should happen
+- **a test list for the owner's phone**, grouped by branch: short steps, what should happen
   (tap X, expect Y), both languages where texts changed, light and dark where looks changed;
 - open questions that only the owner can answer, most important first;
 - decisions you made on your own, so they can be checked.
 
 Rules for being stuck: if a feature needs a decision this file does not answer, choose the
-option that changes least and is easiest to undo, write it into the PR under "Decisions to
+option that changes least and is easiest to undo, write it into the branch note under "Decisions to
 check", and move on. If a build or test breaks and you cannot fix it in about 30 minutes, leave
-the PR as a draft with what you found and go on with the next item. Never weaken a test or a
+the branch marked `WIP` in its note with what you found and go on with the next item. Never weaken a test or a
 check script to make something pass. Keep going until the time is used: when the list is done,
 take the next "should" finding.
+
+## 9. The bundle (the very last step)
+
+When the time is used, or earlier if the session must stop, pack every session branch into one
+file and check it:
+
+```bash
+git fetch origin
+git bundle create ../sayember-session.bundle $(git for-each-ref --format='%(refname)' refs/heads/session/) ^origin/amber
+git bundle verify ../sayember-session.bundle
+git bundle list-heads ../sayember-session.bundle
+```
+
+Then tell the owner the file's full path, its size, the branch count and the merge order from
+the report. The owner fetches it on his machine with
+
+```bash
+git fetch /path/to/sayember-session.bundle 'refs/heads/session/*:refs/remotes/session/*'
+```
+
+so make sure every branch is based on a commit that is on GitHub's `amber` (or on another
+session branch): `git bundle verify` fails otherwise. Make a bundle after phase B too
+(`../sayember-session-midway.bundle`), so a crash late in the run loses nothing.
