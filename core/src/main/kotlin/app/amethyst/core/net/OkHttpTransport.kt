@@ -213,12 +213,16 @@ class OkHttpTransport(
                         super.write(source, step)
                         left -= step
                         sent += step
-                        onUpload(sent, total)
+                        // The whole body is reported only once it left OkHttp's buffer (below):
+                        // the wait for an answer starts there.
+                        if (total <= 0 || sent < total) onUpload(sent, total)
                     }
                 }
             }.buffer()
             body.writeTo(counting)
             counting.flush()
+            sink.flush()
+            if (total > 0) onUpload(sent, total)
         }
     }
 
