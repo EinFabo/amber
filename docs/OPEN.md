@@ -39,6 +39,20 @@ Measured with Tinfoil's own bill per request (`X-Tinfoil-Usage-Metrics`, now in 
   never gets near it. The Pro plan with one key does: two requests a dictation (recognition and
   cleanup) leave about 40 dictations a minute for all subscribers together - ask Tinfoil for a
   higher limit before it starts.
+  **Corrected 2026-12-21** from Tinfoil's rate-limit page (docs.tinfoil.sh/models/rate-limits):
+  limits are per model and per account (personal or organization), shared by all its keys, in
+  one-minute windows. Requests a minute, tier 1 / 2 / 3: Voxtral 30 / 60 / 120, DeepSeek V4.1
+  Flash 90 / 150 / 300, Whisper Turbo 100 / 100 / 150, Gemma 4 30 / 60 / 120. A tier comes with
+  the lifetime paid total, bought credit counted: tier 2 from $500, tier 3 from $2,500 - so
+  prepaying credit raises the limit. Voxtral is the narrow end: tier 1 carries roughly 500 to
+  1,000 subscribers at 6 dictations a day. Several accounts to add up limits: no - the AUP
+  forbids to "bypass ... rate limits"; a 429 can fall back to Whisper or the phone instead.
+  Tinfoil has not answered the mail of 2026-12-10 nor the follow-up (as of 2026-12-21).
+- **Voxtral costs $0.001 per dictation, not $0.0001** (Tinfoil's bill, 2026-12-21: billed per
+  request, no tokens). With DeepSeek's cleanup a dictation costs $0.0011 to $0.0015: a typical
+  user (180 a month) about $0.20 to $0.27 a month, 30 a day about $1.35, 100 a day about $4.50.
+  At €2.99 a month about €2.14 is left after VAT and Play's 15 %. The picker, the stats and the
+  connection test now use the real price.
 - DeepSeek's answer times (141 cleanups, one a second, 2026-11-26): median 0.57 s, 95 % within
   1.3 s, 99 % within 2.5 s, longest 3.7 s, no timeout. The two timeouts seen earlier that day (2
   of 43) came in a slow spell of Tinfoil's.
@@ -2497,6 +2511,77 @@ Endurance
 - [ ] **Fire design on the device**: spark height and density, the fuse lap speed, the flame
       glyph at 44-96 dp; check that taps right above the bubble reach the app (spark window).
 - [x] Application id is `app.amber` (debug: `app.amber.debug`) from 0.12.1 on; the code namespace stays `app.amethyst`, invisible to users.
+
+## Ideas for later: what sayEmber still lacks (research 2026-12-17, of 0.37.0)
+
+Compared with Wispr Flow, Aqua Voice, Typeless, Gboard and FUTO, with what users of such apps
+complain about, and with what Android 17 allows. None of it is started. Efforts are guesses. Older
+items that say the same are named, so they get closed together.
+
+Small (days each)
+- [ ] **Say it when Android 17's Advanced Protection is on** (1-2 days): it is opt-in and off by
+      default, but takes the accessibility service, so the bubble is gone without a word. Home says
+      why and what still works. (Was "accept, document in the README" under the research of
+      2026-10-30.)
+- [ ] **The bubble without the accessibility service, as a fallback**: a "display over other apps"
+      window, always at the edge or called by the tile; the text goes to the clipboard and is
+      pasted by hand, as the app cannot see fields or insert. First check on an Android 17 device
+      that Advanced Protection leaves that permission alone - not verified.
+- [ ] **Quick Settings tile, app shortcut, start from a notification** (3-5 days): the bubble is
+      the only way to start today. Same as the tile item under "Quality of life".
+- [ ] **Snippets**: a spoken keyword becomes a saved text (3-4 days, logic in `:core`).
+- [ ] **"Use the text as spoken" after inserting**, in the quick menu (1-2 days): today only while
+      recording or working.
+- [ ] **Translate as a cleanup style** ("write it in English", 2-3 days): the guard that rejects
+      translations needs an exception for this style only.
+- [ ] **Banking apps left out from the start** (1 day): the bubble is hidden there by a built-in
+      list, which can be changed per app.
+- [ ] **Settings to a new phone without an account** - see below.
+
+Medium (a week or so each)
+- [ ] **Edit by voice**: the selected text or the last dictation ("shorter", "more formal"),
+      through the cleanup that is there (1.5-2 weeks). The most visible gap.
+- [ ] **Own words for Parakeet** as sherpa-onnx hotwords: they need `modified_beam_search`. Measure
+      first whether the v3 export takes them and what it costs on the A20e.
+- [ ] **Own words learned from corrections**: a suggestion after a word was changed by hand, never
+      added silently.
+- [ ] **Languages mixed within a sentence**: test Parakeet and Voxtral with German/English
+      sentences before promising anything.
+- [ ] **QR scanner**: pairs with sayEmber PC and moves settings from phone to phone. Without
+      Google's services for F-Droid (e.g. ZXing). Same as "Scan a server's QR code in the app".
+- [ ] German numbers, times and dates written as digits where one would type them.
+- [ ] **"Send" by voice**: the field's Enter action, for chats (3-5 days).
+- [ ] The button of a Bluetooth headset starts and ends a dictation.
+- [ ] Before targetSdk 37: ask for `ACCESS_LOCAL_NETWORK` (sayEmber PC and servers at home need it)
+      and test the paused music (`adb shell cmd audio set-enable-hardening throw`: audio focus can
+      fail silently from the background).
+
+Large (weeks each)
+- [ ] **Live text while speaking**: ML Kit's GenAI speech recognition (may refuse to run behind
+      another app, `BACKGROUND_USE_BLOCKED` - try it with the bubble on a Pixel first) or Voxtral
+      Realtime on a server or PC.
+- [ ] **Cleanup on the phone** (Gemini Nano, Gemma 4 E2B), strong phones only.
+- [ ] More languages for the app itself (ES, FR, IT ...), about a week each.
+
+Settings without an account, in this order
+- [ ] 1. **Android's own backup with rules, plus export and import as a file** (4-6 days).
+      `allowBackup` is false today. In: settings, app styles, own words, snippets. Never: history,
+      recordings, diagnostics, statistics, models. Keys not to the cloud; nothing at all in
+      security mode. This changes L1 of the security review (everything excluded) and the privacy
+      texts.
+- [ ] 2. The QR scanner above, for phone to phone.
+- [ ] 3. A sync folder the user picks (Syncthing, Nextcloud), once the export is there (2-3 days).
+- [ ] 4. A sync code as Brave has it (12-24 words or a QR; an encrypted blob on a Cloudflare
+      Worker, which cannot read it): real two-way sync, 2-3 weeks. Only if users ask: it makes
+      sayEmber a service that stores data (Data safety form, privacy policy, abuse, deletion).
+
+Decided
+- **No keyboard of our own** (Fabi, 2026-12-20: does not like one). Without the accessibility
+  service the fallback is the clipboard bubble above. Two related ways stay ideas, only if users
+  ask: sayEmber as a speech service for apps that ask Android for one (`RecognitionService`), and
+  a microphone-only panel that other keyboards' microphone key opens, as FUTO Voice Input does
+  (Gboard probably does not hand its key on; not verified).
+- Parakeet v3 stays: no better model for German on a phone was found.
 
 ## Later stages
 

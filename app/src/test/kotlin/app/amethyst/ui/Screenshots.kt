@@ -66,6 +66,9 @@ import java.util.Locale
 import java.time.Duration
 import org.junit.Assert.assertTrue
 
+/** The store listing's screenshots: 9:16 (1080 × 1920), as Play asks for phone screenshots. */
+private const val LISTING = "+h640dp"
+
 /** The phone in the screenshots: German first, then English, as they always showed. */
 private val PHONE = listOf("de-DE", "en-US")
 
@@ -138,6 +141,7 @@ open class Screenshots {
     private val stats = StatsSummary.of(sample, today)
 
     @Test
+    @Config(qualifiers = LISTING)
     fun home() = shoot("1-home", AMBER) {
         HomeScreen(
             setup = ready, actions = actions, settings = settings,
@@ -148,6 +152,7 @@ open class Screenshots {
     }
 
     @Test
+    @Config(qualifiers = LISTING)
     fun done() = shoot("2-dictated", AMBER) {
         HomeScreen(
             setup = ready, actions = actions, settings = settings,
@@ -208,6 +213,7 @@ open class Screenshots {
     }
 
     @Test
+    @Config(qualifiers = LISTING)
     fun statistics() = shoot("3-statistics", SettingsPage.STATS.title()) {
         StatsScreen(
             settings = settings, stats = stats, today = today,
@@ -218,6 +224,7 @@ open class Screenshots {
     }
 
     @Test
+    @Config(qualifiers = LISTING)
     fun engines() = shoot("4-engines", SettingsPage.RECOGNITION.title()) {
         RecognitionScreen(
             settings = settings, hasKeyFor = { true }, medianWaitMs = stats.medianWaitMs,
@@ -226,6 +233,7 @@ open class Screenshots {
     }
 
     @Test
+    @Config(qualifiers = LISTING)
     fun settingsList() = shoot("5-settings", R.string.title_settings) {
         SettingsScreen(
             settings = settings, setup = ready, version = "0.12.0", releaseChannel = ReleaseChannel.OTHER,
@@ -352,6 +360,7 @@ open class Screenshots {
     }
 
     @Test
+    @Config(qualifiers = LISTING)
     fun appStyles() = shoot("6-app-styles", SettingsPage.APP_STYLES.title()) {
         AppStylesScreen(
             settings = settings.copy(
@@ -382,6 +391,7 @@ open class Screenshots {
     fun appsLight() = light(::apps)
 
     @Test
+    @Config(qualifiers = LISTING)
     fun bubbleSettings() = shoot("7-bubble", SettingsPage.BUBBLE.title()) {
         BubbleScreen(
             settings = settings.copy(bubble = settings.bubble.copy(restingOpacity = 0.6f, hiddenIn = listOf("com.whatsapp"))),

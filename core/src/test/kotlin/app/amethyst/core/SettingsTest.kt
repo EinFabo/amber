@@ -47,7 +47,7 @@ class SettingsTest {
         val config = EngineConfig.fromPreset(EnginePresets.TINFOIL)
         assertEquals("key.tinfoil-whisper", config.apiKeyAlias)
         assertEquals("https://inference.tinfoil.sh/v1", config.baseUrl)
-        // Voxtral: more accurate here and about a hundredth of Whisper's per-request price.
+        // Voxtral: more accurate here and a tenth of Whisper's per-request price.
         assertEquals("voxtral-small-24b", config.modelId)
     }
 

@@ -130,8 +130,8 @@ object EnginePresets {
         kind = EngineKind.OPENAI_COMPATIBLE,
         trustLevel = TrustLevel.CLOUD, // upgraded to ENCLAVE_VERIFIED once attestation passes
         baseUrl = TINFOIL_BASE_URL,
-        // Voxtral: more accurate than Whisper here and about a hundredth of its price, since
-        // Whisper is billed per request; see TINFOIL_SPEECH_MODELS.
+        // Voxtral: more accurate than Whisper here and a tenth of its price; see
+        // TINFOIL_SPEECH_MODELS.
         modelId = "voxtral-small-24b",
         needsApiKey = true,
         requireEnclave = true,
@@ -167,9 +167,10 @@ object EnginePresets {
     )
 
     /*
-     * Tinfoil prices from its public model config (api.tinfoil.sh/api/config/models), October
-     * 2026, worked out for a ~15 s dictation: about 190 audio tokens in (Voxtral reads ~12.5 a
-     * second) and 60 text tokens out. A cleanup's notes are Tinfoil's own bills
+     * Tinfoil prices from its public model config (api.tinfoil.sh/api/config/models). Both speech
+     * models are billed per request, whatever its length: Tinfoil's bill for a Voxtral request
+     * (X-Tinfoil-Usage-Metrics, 2026-12-21) was "prompt=0,completion=0,cost_usd=0.001" - the
+     * token prices its pricing page names for Voxtral are not charged. A cleanup's notes are Tinfoil's own bills
      * (X-Tinfoil-Usage-Metrics), measured with tools/cleanup-eval on 2026-11-26: about 830
      * tokens in, most of them the prompt and worked examples, and some 15 out. DeepSeek bills a
      * beginning it has kept from an earlier request at $0.01 per million instead of $0.60, the
@@ -178,9 +179,9 @@ object EnginePresets {
 
     /** Tinfoil's speech models behind the router (POST /v1/audio/transcriptions). */
     val TINFOIL_SPEECH_MODELS = listOf(
-        // $0.20 / $0.60 per million tokens; English, German, French, Spanish, Italian,
+        // $0.001 per request whatever its length; English, German, French, Spanish, Italian,
         // Portuguese, Dutch, Hindi.
-        ModelChoice("voxtral-small-24b", "Voxtral", "most accurate · ~\$0.0001 per dictation", recommended = true, usdPerMIn = 0.20, usdPerMOut = 0.60),
+        ModelChoice("voxtral-small-24b", "Voxtral", "most accurate · \$0.001 per dictation", recommended = true, usdPerRequest = 0.001),
         // $0.01 per request whatever its length; 90+ languages.
         ModelChoice("whisper-large-v3-turbo", "Whisper Turbo", "90+ languages · \$0.01 per dictation", usdPerRequest = 0.01),
     )

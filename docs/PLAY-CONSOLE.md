@@ -124,6 +124,8 @@ No account, no ads, no analytics, no advertising ID.
 
 - Texts: `fastlane/metadata/android/{en-US,de-DE}/` (title, short and full description,
   changelogs) - within Play's limits; brand names stay out of the title and short description.
-- **Still to make (Fabi / next session on the Pixel):** phone screenshots without alpha (Play
-  allows up to 2.3:1, so the current 1080x2340 fits; they are RGBA and partly outdated), a feature graphic
-  1024x500, the 512 px icon as a full square.
+- Images: `images/icon.png` (512, a full square), `images/featureGraphic.png` (1024x500, the
+  website's phone with the bubble in a chat, rendered from the website with headless Chrome) and
+  seven phone screenshots per language at 1080x1920 (9:16, as Play asks), rendered by
+  `Screenshots` (`LISTING`) and flattened with `tools/flatten_store_images.py`.
+- The short description names no price or promotion ("no ads" makes Play hold back the app).

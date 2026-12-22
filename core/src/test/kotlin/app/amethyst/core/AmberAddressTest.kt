@@ -46,6 +46,11 @@ class AmberAddressTest {
             AmberAddress.Split("http://pc:8765/v1", key),
             AmberAddress.split("amber://server?url=http%3A%2F%2Fpc%3A8765%2F$key%2Fv1&key=$key"),
         )
+        // Dots escaped too, as the testers' mails send it: Gmail links nothing in it then.
+        assertEquals(
+            AmberAddress.Split("https://testerapi.sayember.com/v1", key),
+            AmberAddress.split("amber://server?url=https%3A%2F%2Ftesterapi%2Esayember%2Ecom%2Fv1&key=$key"),
+        )
         assertNull(AmberAddress.split("amber://server?url=javascript%3Aalert(1)&key=$key"))
         assertNull(AmberAddress.split("amber://other?url=https%3A%2F%2Fa.b%2Fv1&key=$key"))
     }

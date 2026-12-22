@@ -13,7 +13,7 @@
     <string name="catalog_groq_note">Sehr schnell und günstig (etwa 0,04&#160;$ pro Stunde Audio), ohne Garantie für deine Privatsphäre.</string>
     <string name="catalog_openai_note">Genau, etwa 0,003&#160;$ pro Minute Audio, ohne Garantie für deine Privatsphäre.</string>
 
-    <string name="catalog_voxtral">am genauesten · ca. 0,0001&#160;$ pro Diktat</string>
+    <string name="catalog_voxtral">am genauesten · 0,001&#160;$ pro Diktat</string>
     <string name="catalog_tinfoil_whisper">über 90 Sprachen · 0,01&#160;$ pro Diktat</string>
     <string name="catalog_gemma">zuverlässig · ca. 0,0003&#160;$</string>
     <string name="catalog_gpt_oss_120b">denkt immer nach, langsamer · ca. 0,0002&#160;$</string>

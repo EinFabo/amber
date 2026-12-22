@@ -1,37 +1,33 @@
-sayEmber schreibt, was du sagst, direkt in die App, in der du gerade tippst: in einen Chat, eine E-Mail, eine Notiz. Deine Tastatur bleibt, wie sie ist.
+sayEmber schreibt, was du sagst, in das Textfeld, in dem du gerade bist. WhatsApp, Gmail, Keep, eine Suchleiste: ins Feld tippen, auf die orange Bubble tippen, sprechen, nochmal tippen. Deine Tastatur bleibt, wie sie ist.
 
-<b>So geht es</b>
-Tippst du in ein Textfeld, erscheint neben der Tastatur eine kleine orange Bubble. Tippe sie an und sprich; ihre Balken bewegen sich mit deiner Stimme. Tippe sie nochmal an, und der Text steht am Cursor. Du kannst die Bubble hinziehen, wo sie dich nicht stört. In Passwortfeldern erscheint sie nicht, und sayEmber liest sie nie.
+<b>So funktioniert es</b>
+Die Bubble erscheint neben der Tastatur, sobald ein Textfeld ausgewählt ist. Während du sprichst, bewegen sich ihre Balken mit deiner Stimme. Ein Diktat darf bis zu 5 Minuten lang sein. sayEmber erkennt es schon in Teilen, während du noch redest, deshalb steht der Text kurz nach dem Aufhören da. Die Bubble kannst du wegziehen, wenn sie stört. In Passwortfeldern erscheint sie nicht, und sayEmber liest sie auch nicht.
 
-<b>Du siehst, wohin deine Stimme ging</b>
-Auf den meisten Handys lädt die Einrichtung ein Modell herunter, und deine Stimme wird direkt auf dem Handy erkannt. Jedes Diktat zeigt, wo es erkannt wurde:
+<b>Wo deine Stimme erkannt wird</b>
+Auf den meisten Handys lädt die Einrichtung ein Modell für die Spracherkennung herunter (erst etwa 80 MB, dann etwa 650 MB). Danach läuft die Erkennung auf dem Handy, auch offline.
+
+Auf langsamen Handys kommt das Modell nicht hinterher. Dann schlägt sayEmber die Spracherkennung von Android vor. Die braucht keinen Download, aber auf Handys, die Sprache nicht offline erkennen, kann Android die Aufnahme an Google oder den Hersteller schicken. sayEmber sagt dir, wann das passieren kann.
+
+Willst du lieber einen Server nutzen, richtest du einen ein: Groq, OpenAI oder Tinfoil mit deinem eigenen API-Schlüssel, oder einen Server, den du selbst betreibst. Tinfoil läuft in einer geprüften Enklave, und sayEmber prüft den Nachweis der Hardware, bevor es etwas schickt. Bei jedem Diktat steht, wo es erkannt wurde. Ist der Server nicht erreichbar, bleibt die Aufnahme da, und du kannst es nochmal versuchen. Auf eine weniger private Erkennung weicht sayEmber von sich aus nie aus.
+
+<b>Was es sonst noch kann</b>
 <ul>
-<li><b>Auf dem Handy:</b> ein Modell für die Spracherkennung, das du einmal in der App herunterlädst. Danach diktierst du auch offline.</li>
-<li><b>Spracherkennung von Android:</b> ohne Download. Wo das Handy Sprache nicht selbst erkennt, kann Android die Aufnahme an den Hersteller schicken (meist Google). Ist ein Handy für ein Modell zu langsam, schlägt sayEmber diese Erkennung vor und sagt dir das.</li>
-<li><b>Geprüfte Enklave:</b> ein geschützter Server. sayEmber prüft vorher den Nachweis der Hardware und sendet nichts, wenn die Prüfung fehlschlägt.</li>
-<li><b>Cloud:</b> ein Dienst oder ein Server, den du selbst betreibst, mit deinem eigenen API-Schlüssel.</li>
-</ul>
-Ein Server ist immer deine Wahl, und sayEmber schickt deine Stimme nie an einen weniger privaten Ort als gewählt. Ist dieser Server nicht erreichbar, sagt sayEmber dir das und behält die Aufnahme, damit du es nochmal versuchen kannst.
-
-<b>Was es noch kann</b>
-<ul>
-<li>Diktate bis 5 Minuten, schon in Teilen erkannt, während du noch sprichst</li>
-<li>Auf Wunsch eine Bereinigung: Ein Sprachmodell setzt Satzzeichen, streicht Füllwörter und schreibt in einem Stil pro App, locker im Chat, in ganzen Sätzen in der E-Mail. Dafür brauchst du einen eigenen API-Schlüssel oder Server; sonst kommt der Text, wie er erkannt wurde.</li>
-<li>Eigene Wörter: Namen und Begriffe, die sonst falsch geschrieben werden</li>
-<li>Eine andere Spracherkennung pro App, etwa ein Server für lange Notizen und das Handy für Chats</li>
-<li>Ein Schnellmenü, wenn du die Bubble gedrückt hältst: nochmal einfügen, kopieren, nochmal versuchen, abbrechen</li>
-<li>Nimmt eine App den Text nicht direkt an, fügt sayEmber ihn über die Zwischenablage ein (lässt sich ausschalten)</li>
-<li>Ein Verlauf deiner letzten Diktate, standardmäßig 24 Stunden lang verschlüsselt auf dem Handy; du kannst ihn ausschalten, und der Sicherheitsmodus behält nichts</li>
-<li>Statistik, die nur auf dem Handy gezählt wird: Wörter, Apps und gesparte Zeit, nie dein Text oder deine Aufnahme</li>
-<li>Deutsch und Englisch, nach der Sprache des Handys</li>
+<li>Bereinigung mit einem Sprachmodell, wenn du einen eigenen API-Schlüssel oder Server einträgst: Kommas, kein „ähm“, und ein eigener Stil pro App, etwa locker in WhatsApp und ganze Sätze in Gmail</li>
+<li>Pro App eine andere Spracherkennung, zum Beispiel ein Server für lange Notizen und das Handy für Chats</li>
+<li>Eigene Wörter für Namen und Begriffe, die sonst falsch ankommen</li>
+<li>Hältst du die Bubble gedrückt, kommt ein kleines Menü: nochmal einfügen, kopieren, nochmal versuchen, abbrechen</li>
+<li>Nimmt eine App den Text nicht direkt an, kommt er über die Zwischenablage rein. Das lässt sich abschalten.</li>
+<li>Deine letzten Diktate bleiben 24 Stunden verschlüsselt auf dem Handy, falls die App abstürzt, in der du geschrieben hast. Auch das lässt sich abschalten, und im Sicherheitsmodus wird nichts behalten.</li>
+<li>Statistik, die auf dem Handy bleibt: Wörter pro Tag, in welchen Apps, ungefähr gesparte Zeit</li>
+<li>Deutsch und Englisch, je nach Sprache des Handys</li>
 </ul>
 
 <b>Berechtigungen</b>
-sayEmber braucht das Mikrofon und seine Bedienungshilfe. Android lässt eine App nur über diesen Dienst in andere Apps schreiben: sayEmber merkt damit, wann du in ein Textfeld tippst, zeigt die Bubble und fügt deine Wörter ein. Das Mikrofon ist nur an, während du diktierst, und sayEmber zeigt dann normalerweise die Benachrichtigung „Aufnahme läuft …“ mit einer Taste zum Stoppen. „Über anderen Apps einblenden“ braucht sayEmber nicht. Es gibt kein Konto, keine Werbung und keine Nutzungsanalyse.
+sayEmber braucht das Mikrofon und seine Bedienungshilfe. Nur über diesen Dienst lässt Android eine App in andere Apps schreiben. sayEmber merkt damit, dass ein Textfeld ausgewählt ist, zeigt die Bubble und fügt den Text ein. Das Mikrofon ist nur an, während du diktierst, und normalerweise zeigt dann eine Benachrichtigung „Aufnahme läuft …“ mit einer Stopp-Taste. „Über anderen Apps einblenden“ braucht sayEmber nicht. Es gibt kein Konto, keine Werbung und keine Nutzungsanalyse.
 
-<b>Funktioniert mit</b>
-Auf dem Handy: Whisper- und Parakeet-Modelle. Server: Tinfoil, Groq, OpenAI oder dein eigener (sayEmber PC, sayEmber Server, Speaches, LocalAI, whisper.cpp). Bereinigung: Tinfoil, Claude (Anthropic), Groq, OpenAI oder dein eigener Server. sayEmber nutzt sie nur, wenn du sie mit eigenem Schlüssel oder eigener Adresse einrichtest. Modelle werden in der App von Hugging Face und keyboard.futo.org heruntergeladen, wenn du eines auswählst.
+<b>Unterstützte Dienste</b>
+Modelle auf dem Handy: Whisper und Parakeet, in der App von Hugging Face und keyboard.futo.org geladen. Server: Tinfoil, Groq, OpenAI oder dein eigener (sayEmber PC, sayEmber Server, Speaches, LocalAI, whisper.cpp). Bereinigung: Tinfoil, Claude (Anthropic), Groq, OpenAI oder dein eigener Server. Keiner davon wird genutzt, solange du ihn nicht mit eigenem Schlüssel oder eigener Adresse einrichtest.
 
 sayEmber ist quelloffen (Apache 2.0). Die Datenschutzerklärung steht unter sayember.com/de/datenschutz und in der App unter Einstellungen → Über sayEmber.
 
-Läuft ab Android 9 auf einem Handy mit 64-Bit-ARM.
+Läuft ab Android 9 auf Handys mit 64-Bit-ARM.

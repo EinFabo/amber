@@ -74,11 +74,10 @@ class StatsTest {
 
     @Test
     fun `server cost follows the provider's price`() {
-        // Whisper is billed per request, whatever its length.
+        // Tinfoil bills both speech models per request, whatever its length.
         val tinfoil = "https://inference.tinfoil.sh/v1"
         assertEquals(10_000L, ServerCost.microUsd(tinfoil, "whisper-large-v3-turbo", 15_000, 100, null, null))
-        val voxtral = assertNotNull(ServerCost.microUsd(tinfoil, "voxtral-small-24b", 15_000, 200, null, null))
-        assertTrue(voxtral in 30..100, "about \$0.00005 for 15 s, got $voxtral")
+        assertEquals(1_000L, ServerCost.microUsd(tinfoil, "voxtral-small-24b", 15_000, 200, null, null))
         assertNull(ServerCost.microUsd(tinfoil, null, 15_000, 200, null, null))
         assertNull(ServerCost.microUsd(tinfoil, "my-own-model", 15_000, 200, null, null))
         // OpenAI bills per minute: a minute of gpt-4o-mini-transcribe is $0.003.

@@ -485,7 +485,7 @@ fun EngineDetailScreen(
 
             if (config.kind == EngineKind.OPENAI_COMPATIBLE) {
                 val price = ServerProviders.forUrl(baseUrl).speechModel(modelId.trim())?.usdPerRequest ?: 0.0
-                if (price > 0) Hint(stringResource(R.string.engine_test_billed, String.format(Texts.locale(context), "%.2f", price)))
+                if (price > 0) Hint(stringResource(R.string.engine_test_billed, String.format(Texts.locale(context), "%.3f", price).trimEnd('0')))
             }
             AnimatedVisibility(visible = testing, enter = fadeIn(), exit = fadeOut()) {
                 ProgressLine(fraction = null)
