@@ -466,8 +466,10 @@ class WhisperTest {
         val job = launch(kotlinx.coroutines.Dispatchers.Default) {
             engine(blocking).transcribe(speech(2))
         }
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            check(started.await(5, java.util.concurrent.TimeUnit.SECONDS))
+        // Waited for on IO, not Default: a blocked Default thread is one fewer for the engine,
+        // and a CI runner with two cores has only two of them.
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            check(started.await(5, java.util.concurrent.TimeUnit.SECONDS)) { "transcribe never started" }
         }
         job.cancel()
         job.join()
